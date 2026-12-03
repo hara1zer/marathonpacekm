@@ -1,5 +1,6 @@
 """Verify actual Chromium PDFs and render evidence; developer-only PyMuPDF."""
 import json, sys
+from fractions import Fraction
 from pathlib import Path
 import fitz
 root=Path(sys.argv[1]); manifest=json.loads((root/'manifest.json').read_text()); results=[]
@@ -10,6 +11,16 @@ for case in manifest:
  assert abs(page.rect.width*25.4/72-w)<0.5 and abs(page.rect.height*25.4/72-h)<0.5
  text=page.get_text(); assert text.count('FINISH')==3, (case['file'], text)
  assert text.count('HALF')>=3 and text.count(case['goal'])>=6
+ if case.get('fixedSub4'):
+  # Recompute every checkpoint independently from the exact race distance.
+  labels=text.splitlines()
+  for km in ('5','10','15','20','21.0975','25','30','35','40','42.195'):
+   elapsed=Fraction(14399)*Fraction(km)/Fraction('42.195')
+   seconds=(2*elapsed.numerator+elapsed.denominator)//(2*elapsed.denominator)
+   hours,remainder=divmod(seconds,3600)
+   minutes,seconds=divmod(remainder,60)
+   clock=f'{hours}:{minutes:02}:{seconds:02}' if hours else f'{minutes}:{seconds:02}'
+   assert labels.count(clock)>=3, (km,clock,'missing from a printed strip')
  assert 'Predictor' not in text and 'Privacy' not in text and 'Create your printable' not in text
  spans=[s for b in page.get_text('dict')['blocks'] if 'lines' in b for l in b['lines'] for s in l['spans']]
  times=[s for s in spans if s['text']==case['goal'] and abs(s['size']-10)<0.15]

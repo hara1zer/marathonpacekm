@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{
  if(!file.startsWith(root+path.sep)){res.writeHead(403);return res.end();}
  if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
  if(!fs.existsSync(file)){res.writeHead(404);return res.end();}
- const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'};
+ const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.pdf':'application/pdf'};
  res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
  fs.createReadStream(file).pipe(res);
 });
@@ -139,7 +139,30 @@ try {
  await noJS.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
  const staticPage=await noJS.newPage();await staticPage.goto(base+'/printable-pace-band/');
  assert.deepEqual(await staticPage.locator('#wristPreview .band-time').allTextContents(),['28:26','56:53','1:25:19','1:53:45','2:00:00','2:22:12','2:50:38','3:19:05','3:47:31','4:00:00']);
+ // The fixed guide download works at phone width without JavaScript or a print dialog.
+ await staticPage.setViewportSize({width:320,height:900});
+ await staticPage.goto(base+'/sub-4-marathon-pace-km/');
+ const fixedPdfLink=staticPage.getByRole('link',{name:'Download sub-4 pace band (PDF)'});
+ assert.ok(await fixedPdfLink.isVisible());
+ assert.ok(await staticPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ const fixedDownload=staticPage.waitForEvent('download');
+ await fixedPdfLink.click();
+ const fixedPdf=await fixedDownload;
+ const fixedFile='sub-4-marathon-pace-band.pdf';
+ assert.equal(fixedPdf.suggestedFilename(),fixedFile);
+ await fixedPdf.saveAs(path.join(output,fixedFile));
+ manifest.push({file:fixedFile,paper:'a4',wrist:170,goal:'3:59:59',reading:'along',fixedSub4:true});
  await noJS.close();
+ // Editing the calculator updates the custom handoff, not the fixed download.
+ await page.goto(base+'/sub-4-marathon-pace-km/');
+ await page.fill('#m','58');
+ await page.click('#calcBtn');
+ const customUrl=new URL(await page.locator('[data-goal-band]').getAttribute('href'),base);
+ assert.equal(customUrl.pathname,'/printable-pace-band/');
+ assert.equal(customUrl.searchParams.get('m'),'58');
+ assert.equal(await page.getByRole('link',{name:'Download sub-4 pace band (PDF)'}).getAttribute('href'),
+   '/assets/original/sub-4-marathon-pace-band-v1.pdf');
+ report.push('Sub-4 guide: fixed PDF download without JavaScript and editable generator handoff passed');
  assert.deepEqual(errors,[]);
  report.push('Legacy/new sharing, invalid/recovery, keyboard, PNG and analytics checks: passed');
  fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify(manifest,null,2));
