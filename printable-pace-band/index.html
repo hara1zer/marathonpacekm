@@ -38,7 +38,8 @@
     }
 
     html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) {
+    /* Let top anchors compensate for added padding in the same frame. */
+    @media (max-width: 1000px), (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
     }
 

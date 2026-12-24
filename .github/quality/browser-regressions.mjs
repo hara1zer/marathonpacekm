@@ -273,6 +273,33 @@ await test('Reading layout and stacked comparisons preserve values and labels',a
  assert.ok(await page.evaluate(()=>document.getElementById('runner-story').compareDocumentPosition(document.getElementById('guides'))&Node.DOCUMENT_POSITION_FOLLOWING));
  await go('/blog/');assert.equal(await page.locator('#personal-experience .mpkm-story-card').count(),4);
 });
+await test('Delayed top anchors preserve the mobile reading position without an empty slot',async()=>{
+ // External requests are blocked. Replay the padding and matching scroll observed
+ // in the same task, checking the first painted frame as well as the final one.
+ for(const [width,height] of [[360,800],[800,360]]){
+  await page.setViewportSize({width,height});
+  for(const route of ['/','/printable-pace-band/','/3-30-marathon-pace-km/']){
+   await go(route);
+   const offsets=await page.evaluate(async inset=>{
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    const elements=[...document.querySelectorAll('.mpkm-site-header, .mpkm-breadcrumbs, h1, main')];
+    const positions=()=>elements.map(el=>el.getBoundingClientRect().top);
+    await frame();await frame();
+    const initial=positions();
+    const samples=[initial];
+    for(const padding of [inset,0]){
+     const delta=padding-scrollY;
+     document.body.style.paddingTop=padding+'px';
+     window.scrollBy(0,delta);
+     await frame();samples.push(positions());
+     await frame();samples.push(positions());
+    }
+    return {top:initial[0],scroll:scrollY,max:Math.max(...samples.flatMap(row=>row.map((y,i)=>Math.abs(y-initial[i]))))};
+   },width===360?330:110);
+   assert.ok(offsets.top===0&&offsets.scroll===0&&offsets.max<1,JSON.stringify({route,width,offsets}));
+  }
+ }
+});
 assert.equal(errors.length,0,errors.join('\n'));
 }finally{fs.writeFileSync(output+'/functional-results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));await browser.close();server.close();}
 
