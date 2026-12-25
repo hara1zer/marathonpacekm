@@ -41,11 +41,15 @@ try{
         await page.goto(base+item.route,{waitUntil:'load',timeout:15000});
         const details=await page.evaluate(()=>{
           const width=document.documentElement.clientWidth;
+          const sharedStyles=[...document.styleSheets].some(sheet=>
+            sheet.href?.includes('/assets/site.css') ||
+            (sheet.ownerNode?.dataset?.source?.startsWith('/assets/site.css?') && sheet.cssRules.length>0)
+          );
           return {
             overflow:document.documentElement.scrollWidth>width+2,
             branded:!!document.querySelector('.brand-mark svg,.mpkm-brand-mark svg'),
-            themeLoaded:!![...document.styleSheets].find(s=>s.href?.includes('/assets/theme.css')||s.href?.includes('/assets/site.css')),
-            layoutLoaded:!![...document.styleSheets].find(s=>s.href?.includes('/assets/layout.css')||s.href?.includes('/assets/site.css')),
+            themeLoaded:sharedStyles||[...document.styleSheets].some(s=>s.href?.includes('/assets/theme.css')),
+            layoutLoaded:sharedStyles||[...document.styleSheets].some(s=>s.href?.includes('/assets/layout.css')),
             footerCount:document.querySelectorAll('.mpkm-footer').length,
             mobileMenuCount:document.querySelectorAll('.mpkm-mobile-menu').length,
             headerHeight:document.querySelector('.mpkm-site-header,.site-header')?.getBoundingClientRect().height,

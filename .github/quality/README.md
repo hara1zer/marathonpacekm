@@ -184,7 +184,7 @@ Article tables and figures use `assets/content.css`. Wide tables have a phone-wi
 
 ## Shared CSS bundle and SEO checks
 
-Pages load the committed `assets/site.css` bundle. After editing `theme.css`, `content.css`, `layout.css`, `performance.css` or `navigation.css`, run `python3 .github/quality/build-shared-css.py` and commit the regenerated bundle. The source stylesheets remain the authoring files; Cloudflare needs no build dependency. Legacy pages may also load their existing `assets/style.css` base styles.
+Run `python3 .github/quality/build-shared-css.py` after editing the shared CSS sources or `assets/style.css`. Commit the generated `assets/site.css` and any updated HTML. The homepage and `/marathon-pace-calculator/` embed the styles during this build so their first render can proceed without another request. Edit the original stylesheets and keep the generated `style[data-source]` blocks in cascade order. Other pages continue to load the versioned bundle. Run `node .github/quality/site-readiness-regressions.mjs` to check for stale copies. Cloudflare still serves static files.
 
 `seo-regressions.mjs` checks the five-hour run/walk calculator, partial final intervals, stopped-time arithmetic, invalid values, 3:25 KM/mile exports, matching pace-band links and static splits without JavaScript. It mocks the Google tag to test first-visit denial, saved choices, opt-in, consent-gated band/calculator events, withdrawal, a 320 px banner, hidden print controls and tag-free embedding. Advertising must never load. These checks do not measure deployed Core Web Vitals or real ad behavior.
 

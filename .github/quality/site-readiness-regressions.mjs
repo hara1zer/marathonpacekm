@@ -12,6 +12,23 @@ function htmlFiles(dir){
     return ent.isDirectory()?htmlFiles(path):(ent.isFile()&&ent.name.endsWith('.html')?[path]:[]);
   });
 }
+// Generated calculator CSS must keep the same cascade and print rules as the shared sources.
+for (const [file, names] of [
+  ['index.html', ['site.css']],
+  ['marathon-pace-calculator/index.html', ['style.css', 'site.css']]
+]) {
+  const html=read(file);
+  const blocks=[...html.matchAll(/<style data-source="\/assets\/([^?"]+)\?v=[^"]+">\n([\s\S]*?)<\/style>/g)];
+  assert.deepEqual(blocks.map(m=>m[1]),names,file+' embedded stylesheet order');
+  for(const [,name,css] of blocks) {
+    assert.equal(css,read('assets/'+name),file+' stale '+name+' — run build-shared-css.py');
+  }
+  assert.doesNotMatch(html,/<link\b[^>]*href="\/assets\/(?:style|site)\.css/i,
+    file+' must not request the embedded stylesheets again');
+  const startup=[...html.matchAll(/<script defer src="\/assets\/([^?"]+)\?/g)].map(m=>m[1]);
+  assert.deepEqual(startup, file==='index.html' ? ['site-telemetry.js','navigation.js'] :
+    ['site-telemetry.js','navigation.js','pace-calculator.js'],file+' deferred script order');
+}
 const files=htmlFiles(root);
 const sitemapUrls=[...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]);
 assert.equal(sitemapUrls.length,new Set(sitemapUrls).size,'sitemap URLs must be unique');
