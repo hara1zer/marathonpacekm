@@ -278,7 +278,7 @@ await test('Delayed top anchors preserve the mobile reading position without an 
  // in the same task, checking the first painted frame as well as the final one.
  for(const [width,height] of [[360,800],[800,360]]){
   await page.setViewportSize({width,height});
-  for(const route of ['/','/printable-pace-band/','/3-30-marathon-pace-km/']){
+  for(const route of ['/','/marathon-pace-calculator/','/printable-pace-band/','/3-30-marathon-pace-km/']){
    await go(route);
    const offsets=await page.evaluate(async inset=>{
     const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
