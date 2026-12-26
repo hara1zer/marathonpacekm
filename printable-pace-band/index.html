@@ -336,6 +336,10 @@
       body[data-print-layout="checkpoints"] > #checkpointPrint { display: block !important; max-width: 100%; margin: 0 auto; }
       #checkpointPrint h1 { font-size: 18pt; margin: 0 0 4mm; }
       #checkpointPrint p { font-size: 10pt; margin: 3mm 0; }
+      #checkpointPrint .sheet-columns { display: flex; gap: 8mm; align-items: flex-start; }
+      #checkpointPrint .sheet-columns table { flex: 1; font-variant-numeric: tabular-nums; }
+      #checkpointPrint .sheet-columns :is(th, td) { font-size: 11pt; line-height: 1.2; padding: 1.6mm; white-space: nowrap; }
+      #checkpointPrint .milestone { font-weight: bold; border-top: 1pt solid #222; }
       #checkpointPrint table { width: 100%; border-collapse: collapse; }
       #checkpointPrint th, #checkpointPrint td { font-size: 12pt; padding: 2mm; border-bottom: 1px solid #bbb; text-align: left; }
     }
@@ -446,7 +450,7 @@
           "name": "Can I share my pace plan?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Copy share link preserves your goal time, units, pacing strategy, reading direction, paper and wrist size, and any optional runner or race name you enter. The phone card can also be downloaded as a PNG. Share, checkpoint sheet and optional details includes an iframe snippet for embedding the generator."
+            "text": "Yes. Copy share link preserves your goal time, units, pacing strategy, reading direction, paper and wrist size, and any optional runner or race name you enter. The phone card can also be downloaded as a PNG. Open the checkpoint sheet and sharing options for an iframe snippet to embed the generator."
           }
         }
       ]
@@ -619,7 +623,7 @@
       </div>
 
       <details class="advanced-options">
-        <summary>Wrist size, orientation, paper, optional labels and sharing</summary>
+        <summary>Checkpoint sheet, wrist size, orientation, paper, labels and sharing</summary>
 
         <div class="advanced-inner">
           <div class="control-grid">
@@ -642,6 +646,14 @@
                 <option value="190">19 cm</option><option value="200">20 cm</option>
               </select>
               <p class="field-help">Adds a 24 mm blank tape overlap. Measure around your wrist and check the printed band before race day.</p>
+            </div>
+            <div class="control-group">
+              <label for="sheetDetail">Checkpoint sheet</label>
+              <select id="sheetDetail" aria-describedby="sheetHelp">
+                <option value="key">Key checkpoints</option>
+                <option value="all" id="allSplits">Every kilometre</option>
+              </select>
+              <p class="field-help" id="sheetHelp">Includes halfway and finish. Your wristband stays compact.</p>
             </div>
           </div>
 
@@ -826,6 +838,7 @@
     </p>
     <section id="howto" class="card">
       <h2>How to print and wear your pace band</h2>
+      <p>For a separate sheet, open <strong>Checkpoint sheet</strong> in the generator. Choose key checkpoints or every kilometre or mile, then select <strong>Print checkpoint sheet</strong>. Read each column from top to bottom.</p>
       <p>Choose <strong>Along the band</strong> for the standard text direction, or <strong>Across the band</strong> to rotate the text 90° for a different wrist-reading position. The preview and printed bands use the same choice. Both keep the same 38 mm width, checkpoints and elapsed times.</p>
       <p><strong>Example: a two-hour half marathon.</strong> At even pace, aim for 28:26 at 5 km, 56:53 at 10 km, 1:53:45 at 20 km and 2:00:00 at the 21.0975 km finish. These are total elapsed times from your start, including stops. <a href="?distance=half&amp;h=2&amp;m=0&amp;s=0&amp;unit=km&amp;strategy=even#generator">Create this half-marathon band</a>.</p>
 
@@ -879,7 +892,7 @@
       <p>Print on the selected A4 or Letter landscape paper at 100% or Actual size, then measure the supplied 50 mm line. If it does not measure exactly 50 mm, turn off Fit to page or other scaling and print again. Each band is your selected wrist circumference plus 24 mm of blank overlap, and 38 mm high.</p>
 
       <h3>Can I share my pace plan?</h3>
-      <p>Yes. Copy share link preserves your goal time, units, pacing strategy, reading direction, paper and wrist size, and any optional runner or race name you enter. The phone card can also be downloaded as a PNG. Share, checkpoint sheet and optional details includes an iframe snippet for embedding the generator.</p>
+      <p>Yes. Copy share link preserves your goal time, units, pacing strategy, reading direction, paper and wrist size, and any optional runner or race name you enter. The phone card can also be downloaded as a PNG. Open the checkpoint sheet and sharing options for an iframe snippet to embed the generator.</p>
 
 
     </section>
@@ -913,6 +926,7 @@
     var HALF_MARATHON_KM = 21.0975;
     var KM_PER_MILE = 1.609344;
     var distanceInputs = document.querySelectorAll('input[name="distance"]');
+    var sheetDetail = document.getElementById("sheetDetail");
     var elPaper = document.getElementById("paper");
     var elWristSize = document.getElementById("wristSize");
     var elReadingDirection = document.getElementById("readingDirection");
@@ -1450,6 +1464,7 @@
 
     function setUnitUI(){
       var unitName = elUnit.value === "mi" ? "mile" : "kilometre";
+      document.getElementById("allSplits").textContent = "Every " + unitName;
       paceLabel.textContent = "Calculate a goal from pace per " + unitName;
       splitSummary.textContent = "View every " + unitName + " split";
     }
@@ -1509,6 +1524,7 @@
       url.searchParams.set("unit", elUnit.value);
       url.searchParams.set("strategy", elStrategy.value);
       url.searchParams.set("paper", elPaper.value);
+      if(sheetDetail.value === "all") url.searchParams.set("sheet", "all");
       url.searchParams.set("wrist", elWristSize.value);
       url.searchParams.set("reading", readingDirection());
       var printLayout = document.body.dataset.printLayout;
@@ -1868,15 +1884,38 @@
       requestPrint(document.body.dataset.printLayout, event?.type === 'click');
     }
 
+    function checkpointTables(total){
+      var rows = checkpointRows(total);
+      var detailed = sheetDetail.value === "all";
+      if(detailed){
+        var halfway = rows.find(function(row){ return row.label === "HALF"; });
+        var unitKm = elUnit.value === "mi" ? KM_PER_MILE : 1;
+        rows = fullSplitRows(total).map(function(row){
+          return {label: row.label === "Finish" ? "FINISH" : row.label + " " + elUnit.value, time: row.elapsed};
+        });
+        rows.splice(Math.floor(halfway.km / unitKm), 0, halfway);
+      }
+
+      // Balance columns while keeping at most 15 rows per column on landscape paper.
+      var perColumn = Math.ceil(rows.length / Math.ceil(rows.length / 15));
+      var tables = "";
+      for(var i = 0; i < rows.length; i += perColumn){
+        var body = rows.slice(i, i + perColumn).map(function(row){
+          var milestone = row.label === "HALF" || row.label === "FINISH";
+          return '<tr' + (milestone ? ' class="milestone"' : '') + '><th scope="row">' +
+            escapeHTML(row.label) + '</th><td>' + escapeHTML(row.time) + '</td></tr>';
+        }).join("");
+        tables += '<table><thead><tr><th scope="col">Checkpoint</th><th scope="col">Elapsed time</th></tr></thead><tbody>' + body + '</tbody></table>';
+      }
+      return detailed ? '<div class="sheet-columns">' + tables + '</div>' : tables;
+    }
+
     function printCheckpointSheet(event){
       if(!render()) return;
       var total = goalSeconds();
-      var rows = checkpointRows(total).map(function(row){
-        return '<tr><th scope="row">' + escapeHTML(row.label) + '</th><td>' + escapeHTML(row.time) + '</td></tr>';
-      }).join('');
       document.getElementById('checkpointPrint').innerHTML = '<h1>' + escapeHTML(raceLabel()) + ' checkpoints: ' + escapeHTML(formatGoal(total)) + '</h1>' +
         '<p>' + escapeHTML(strategyLabel()) + ' · All times are cumulative elapsed times, including stops.</p>' +
-        '<table><thead><tr><th scope="col">Checkpoint</th><th scope="col">Elapsed time</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        checkpointTables(total) +
         '<p>' + escapeHTML(raceLabel()) + ' distance: ' + raceKm() + ' km · marathonpacekm.com</p>';
       document.body.dataset.printLayout = 'checkpoints';
       embedCode.value = buildEmbedSnippet(buildShareURL());
@@ -1899,6 +1938,7 @@
       if(query.get("unit") === "mi" || query.get("unit") === "km"){
         elUnit.value = query.get("unit");
       }
+      sheetDetail.value = query.get("sheet") === "all" ? "all" : "key";
       if(query.get("paper") === "letter") elPaper.value = "letter";
       // Old and unrecognised links keep the established standard direction.
       elReadingDirection.value = query.get("reading") === "across" ? "across" : "along";
@@ -2028,7 +2068,7 @@
       });
     });
 
-    [elPaper, elWristSize].forEach(function(input){
+    [elPaper, elWristSize, sheetDetail].forEach(function(input){
       input.addEventListener("change", render);
     });
 
