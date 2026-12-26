@@ -12,7 +12,7 @@ fs.mkdirSync(output,{recursive:true});
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  let file=path.resolve(root,'.'+pathname);
- if(!file.startsWith(root+path.sep)){res.writeHead(403);return res.end();}
+ if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403);return res.end();}
  if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
  if(!fs.existsSync(file)){res.writeHead(404);return res.end();}
  const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.pdf':'application/pdf'};
@@ -44,11 +44,36 @@ const checkContentFits=async()=>{
  assert.deepEqual(outside,[],'all rotated and standard content must fit inside its printed cell');
 };
 try {
+ for(const width of [375,1280]){
+  await page.setViewportSize({width,height:812});
+  await page.goto(base+'/');
+  await page.click('[data-preset="12600"]');
+  await page.click('#band-link');
+  await page.waitForURL('**/printable-pace-band/**');
+  assert.deepEqual(await page.locator('#miniBand strong').allTextContents(),['24:53','1:45:00','3:30:00']);
+  assert.equal(await page.locator('#wristPreview .band-time').last().textContent(),'3:30:00');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:path.join(output,'entry-'+width+'.png')});
+  await page.locator('#unit').press('Tab');
+  for(const id of ['printBtn','downloadBtn']){
+   assert.equal(await page.evaluate(()=>document.activeElement.id),id);
+   await page.keyboard.press('Tab');
+  }
+  await page.locator('.advanced-options summary').press('Enter');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'readingDirection');
+  await page.check('input[value=half]');
+  await page.selectOption('#unit','mi');
+  await page.fill('#h','2');
+  await page.fill('#m','0');
+  assert.match(await page.locator('#miniBand').textContent(),/3 MI.*HALF1:00:00.*FINISH2:00:00/);
+ }
  for(const [name,query,goal] of plans){
   for(const width of [1280,390,320]){
    await page.setViewportSize({width,height:900});await go(query);
    assert.equal((await events()).length,0,'initial rendering must not count as editing');
    assert.equal(await page.locator('input[name=distance]:checked').count(),1);
+   await page.click('.advanced-options > summary');
    for(const reading of directions) for(const wrist of ['150','200']){
     await page.selectOption('#readingDirection',reading);
     await page.selectOption('#wristSize',wrist);
@@ -67,7 +92,7 @@ try {
   }
   await page.setViewportSize({width:1280,height:900});
   for(const paper of ['a4','letter']) for(const wrist of ['150','200']) for(const reading of directions){
-   await go(query);await page.selectOption('#paper',paper);await page.selectOption('#wristSize',wrist);await page.selectOption('#readingDirection',reading);
+   await go(query);await page.click('.advanced-options > summary');await page.selectOption('#paper',paper);await page.selectOption('#wristSize',wrist);await page.selectOption('#readingDirection',reading);
    await page.click('#printBtn');await page.waitForFunction(()=>window.qaPrintRequested);
    await page.emulateMedia({media:'print'});
    const geometry=await page.evaluate(()=>{
@@ -89,7 +114,7 @@ try {
  for(const query of ['h=4&m=0&s=0&strategy=controlled&start=5','h=4&m=0&s=0&style=neg&offset=1&reading=across']){
   await go(query);assert.equal(await page.locator('#printBtn').isEnabled(),true);
   const before=await page.locator('#wristPreview').innerHTML();
-  await page.getByText('Share, checkpoint sheet and optional details',{exact:true}).click();
+  await page.getByText('Wrist size, orientation, paper, optional labels and sharing',{exact:true}).click();
   await page.click('#copyBtn');await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('copied'));
   const url=await page.evaluate(()=>navigator.clipboard.readText());await page.goto(url);
   assert.equal(await page.locator('#wristPreview').innerHTML(),before);
@@ -112,11 +137,11 @@ try {
  assert.match(image.suggestedFilename(),/\.png$/);await image.saveAs(path.join(output,'phone-card.png'));
  const tracked=await events();assert.equal(tracked.filter(e=>e[1]==='pace_band_plan_ready').length,1);
  assert.ok(!JSON.stringify(tracked).match(/PrivateName|PrivateRace|\?h=|3:30|confirmed_print/));
- assert.ok(tracked.some(e=>e[1]==='pace_band_download_intent'));
+ assert.equal(tracked.filter(e=>e[1]==='pace_band_phone_generation').length,1);
  // A four-hour rotated band must retain exact full-distance arithmetic.
  await go('h=4&m=0&s=0&reading=across');
  assert.deepEqual(await page.locator('#wristPreview .band-time').allTextContents(),['28:26','56:53','1:25:19','1:53:45','2:00:00','2:22:12','2:50:38','3:19:05','3:47:31','4:00:00']);
- await page.getByText('Share, checkpoint sheet and optional details',{exact:true}).click();
+ await page.getByText('Wrist size, orientation, paper, optional labels and sharing',{exact:true}).click();
  await page.click('#printA4Btn');
  assert.equal(await page.locator('body').getAttribute('data-print-layout'),'checkpoints');
  assert.match(await page.locator('#checkpointPrint').textContent(),/2:22:12/);
@@ -130,6 +155,7 @@ try {
  assert.equal(await page.locator('#printBtn').isEnabled(),true,'supported long goal');
  await page.setViewportSize({width:320,height:900});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await page.click('.advanced-options > summary');
  for(const reading of directions) for(const wrist of ['150','170','190','200']){
   await page.selectOption('#readingDirection',reading);await page.selectOption('#wristSize',wrist);
   await checkContentFits();

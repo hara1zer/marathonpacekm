@@ -100,6 +100,15 @@
       outline-offset: 3px;
     }
 
+    #miniBand:not([hidden]) { display:grid; grid-template-columns:repeat(3,1fr); margin-top:14px; background:var(--band-ink); color:white; border-radius:10px; text-align:center; font-variant-numeric:tabular-nums; }
+    #miniBand span { padding:10px 0; font-size:12px; }
+    #miniBand span + span { border-left:1px dashed #ffffff66; }
+    #miniBand strong { display:block; font-size:clamp(14px,4vw,20px); }
+    #goalError:empty, #status:empty { min-height:0; margin:0; }
+    @media (max-width:600px) {
+      #generator .race-choice label { padding:6px; font-size:13px; flex:1; }
+      #generator .race-choice small { display:none; }
+    }
     .control-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 18px; }
     .race-choice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .race-choice label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--band-line); border-radius: 10px; background: #fff; font-weight: 800; cursor: pointer; }
@@ -462,74 +471,21 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="mpkm-site-header"><div class="mpkm-header-inner"><a class="mpkm-brand" href="/" aria-label="Marathon Pace KM home"><span class="mpkm-brand-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 25 25" fill="none"><path d="M5 18V9a6 6 0 0 1 12 0v9M9 18V9a2 2 0 0 1 4 0v9M3 18h18M20 5v9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span>Marathon Pace KM</span></a><nav class="mpkm-main-nav" aria-label="Main navigation"><ul class="mpkm-nav-list"><li><a href="/" class="mpkm-nav-link">Pace chart</a></li><li class="mpkm-nav-group"><a href="/#start-here" class="mpkm-nav-parent">Calculators</a><details class="mpkm-nav-disclosure" data-nav-disclosure><summary aria-label="Calculators links" aria-controls="mpkm-desktop-calculators"><span class="mpkm-nav-chevron" aria-hidden="true"></span></summary><ul class="mpkm-nav-panel" id="mpkm-desktop-calculators"><li><a href="/marathon-pace-calculator/">Pace calculator</a></li><li><a href="/half-marathon-pace-chart/">Half-marathon pace chart</a></li><li><a href="/marathon-time-predictor/">Marathon time predictor</a></li><li><a href="/blog/treadmill-pace-chart/">Treadmill pace converter</a></li><li><a href="/blog/run-walk-marathon-pacing/">Run-walk pace calculator</a></li><li><a href="/marathon-fueling-calculator/">Fueling calculator</a></li><li><a href="/blog/carb-loading-calculator/">Carb-loading worksheet</a></li><li><a href="/race-conditions-pace-adjuster/">Race conditions pace adjuster</a></li><li><a href="/sub-threshold-pace-calculator/">Sub-threshold pace calculator</a></li></ul></details></li><li class="mpkm-nav-group"><a href="/blog/#training" class="mpkm-nav-parent">Training</a><details class="mpkm-nav-disclosure" data-nav-disclosure><summary aria-label="Training links" aria-controls="mpkm-desktop-training"><span class="mpkm-nav-chevron" aria-hidden="true"></span></summary><ul class="mpkm-nav-panel" id="mpkm-desktop-training"><li><a href="/blog/how-long-to-train-for-a-marathon/">How long to train for a marathon</a></li><li><a href="/monthly-training-plan/">Monthly training plan</a></li><li><a href="/blog/#training">Marathon training resources</a></li><li><a href="/blog/marathon-pace-workouts/">Marathon pace workouts</a></li><li><a href="/blog/400m-pace-chart/">Track pace chart</a></li><li><a href="/norwegian-singles/">Norwegian Singles training</a></li><li><a href="/melbourne-running/">Melbourne tracks and paths</a></li></ul></details></li><li class="mpkm-nav-group"><a href="/blog/" class="mpkm-nav-parent">Guides</a><details class="mpkm-nav-disclosure" data-nav-disclosure><summary aria-label="Guides links" aria-controls="mpkm-desktop-guides"><span class="mpkm-nav-chevron" aria-hidden="true"></span></summary><ul class="mpkm-nav-panel" id="mpkm-desktop-guides"><li><a href="/blog/">All pacing and training guides</a></li><li><a href="/marathon-pacing-strategy/">Marathon pacing strategy</a></li><li><a href="/#pace-chart">Marathon goal-time guides</a></li><li><a href="/adjust-marathon-pace/">Adjusting pace for conditions</a></li><li><a href="/blog/#race-guides">Race-specific guides</a></li><li><a href="/blog/#personal-experience">My races and lessons</a></li></ul></details></li><li><a href="/running-lab/" class="mpkm-nav-link">Running Lab</a></li><li><a href="/printable-pace-band/" class="mpkm-nav-cta" aria-current="page">Pace band</a></li></ul></nav><details class="mpkm-mobile-menu" data-nav-disclosure><summary aria-label="Site menu" aria-controls="mpkm-mobile-links">Menu <span aria-hidden="true">☰</span></summary><nav id="mpkm-mobile-links" aria-label="Mobile site navigation"><ul class="mpkm-nav-list"><li><a href="/" class="mpkm-nav-link">Pace chart</a></li><li class="mpkm-nav-group"><a href="/#start-here" class="mpkm-nav-parent">Calculators</a><details class="mpkm-nav-disclosure" data-nav-disclosure><summary aria-label="Calculators links" aria-controls="mpkm-mobile-calculators"><span class="mpkm-nav-chevron" aria-hidden="true"></span></summary><ul class="mpkm-nav-panel" id="mpkm-mobile-calculators"><li><a href="/marathon-pace-calculator/">Pace calculator</a></li><li><a href="/half-marathon-pace-chart/">Half-marathon pace chart</a></li><li><a href="/marathon-time-predictor/">Marathon time predictor</a></li><li><a href="/blog/treadmill-pace-chart/">Treadmill pace converter</a></li><li><a href="/blog/run-walk-marathon-pacing/">Run-walk pace calculator</a></li><li><a href="/marathon-fueling-calculator/">Fueling calculator</a></li><li><a href="/blog/carb-loading-calculator/">Carb-loading worksheet</a></li><li><a href="/race-conditions-pace-adjuster/">Race conditions pace adjuster</a></li><li><a href="/sub-threshold-pace-calculator/">Sub-threshold pace calculator</a></li></ul></details></li><li class="mpkm-nav-group"><a href="/blog/#training" class="mpkm-nav-parent">Training</a><details class="mpkm-nav-disclosure" data-nav-disclosure><summary aria-label="Training links" aria-controls="mpkm-mobile-training"><span class="mpkm-nav-chevron" aria-hidden="true"></span></summary><ul class="mpkm-nav-panel" id="mpkm-mobile-training"><li><a href="/blog/how-long-to-train-for-a-marathon/">How long to train for a marathon</a></li><li><a href="/monthly-training-plan/">Monthly training plan</a></li><li><a href="/blog/#training">Marathon training resources</a></li><li><a href="/blog/marathon-pace-workouts/">Marathon pace workouts</a></li><li><a href="/blog/400m-pace-chart/">Track pace chart</a></li><li><a href="/norwegian-singles/">Norwegian Singles training</a></li><li><a href="/melbourne-running/">Melbourne tracks and paths</a></li></ul></details></li><li class="mpkm-nav-group"><a href="/blog/" class="mpkm-nav-parent">Guides</a><details class="mpkm-nav-disclosure" data-nav-disclosure><summary aria-label="Guides links" aria-controls="mpkm-mobile-guides"><span class="mpkm-nav-chevron" aria-hidden="true"></span></summary><ul class="mpkm-nav-panel" id="mpkm-mobile-guides"><li><a href="/blog/">All pacing and training guides</a></li><li><a href="/marathon-pacing-strategy/">Marathon pacing strategy</a></li><li><a href="/#pace-chart">Marathon goal-time guides</a></li><li><a href="/adjust-marathon-pace/">Adjusting pace for conditions</a></li><li><a href="/blog/#race-guides">Race-specific guides</a></li><li><a href="/blog/#personal-experience">My races and lessons</a></li></ul></details></li><li><a href="/running-lab/" class="mpkm-nav-link">Running Lab</a></li><li><a href="/printable-pace-band/" class="mpkm-nav-cta" aria-current="page">Pace band</a></li></ul></nav></details></div></header>
 <nav class="mpkm-breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#start-here">Calculators</a></li><li><span aria-current="page">Printable Pace Band Generator: Marathon &amp; Half Marathon</span></li></ol></nav>
-<header class="wrap" style="padding-top:28px">
-    <a class="btn secondary" href="/">← Back to pace chart hub</a>
-
-    <h1 style="margin-top:14px">Printable Pace Band Generator: Marathon &amp; Half Marathon</h1>
-
-    <p class="sub generator-intro">
-      Create a <strong>free printable marathon or half-marathon pace band</strong> in kilometres or miles.
-      Enter your goal finish time to build a custom wrist band with cumulative checkpoint times,
-      using even pacing, a controlled start or a gradual negative split.
-    </p>
-
-    <p class="muted generator-intro intro-benefits">
-      Print three wrist bands at actual size, save as PDF from your browser's print dialog,
-      or download a matching race-day phone card. No sign-up required.
-    </p>
-
-    <div class="toc" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
-      <a class="btn" href="#generator">Create your pace band</a>
-      <a class="btn secondary" href="#outputs">See the pace band preview</a>
-      <a class="btn secondary" href="#howto">Printing guide</a>
-      <a class="btn secondary" href="#faq">FAQ</a>
-    </div>
-
-    <p class="tiny muted" style="margin-top:10px">
-      Need a standard calculator too? Use the
-      <a href="/marathon-pace-calculator/"><strong>Marathon Pace Calculator</strong></a> ·
-      Read <a href="/blog/marathon-splits/"><strong>Marathon splits explained</strong></a> ·
-      <a href="/blog/time-in-the-bank-math/"><strong>Why starting too fast fails</strong></a>
-    </p>
+<header class="wrap" style="padding-top:12px">
+    <h1 style="font-size:clamp(22px,5vw,36px);margin:0">Printable Pace Band Generator: Marathon &amp; Half Marathon</h1>
   </header>
 
   <main class="wrap" id="content">
     <section id="generator" class="card">
-      <h2>Create your printable pace band</h2>
-
-      <p class="muted generator-intro">Choose your race and exact finish goal. The band and phone card update instantly.</p>
-
+      <h2 class="visually-hidden">Create your printable pace band</h2>
       <div class="control-group">
         <span class="control-label" id="distanceLabel">Race distance</span>
         <div class="race-choice" role="group" aria-labelledby="distanceLabel">
-          <label><input type="radio" name="distance" value="marathon" checked /> Marathon · 42.195 km</label>
-          <label><input type="radio" name="distance" value="half" /> Half marathon · 21.0975 km</label>
+          <label><input type="radio" name="distance" value="marathon" checked /> Marathon<small> · 42.195 km</small></label>
+          <label><input type="radio" name="distance" value="half" /> Half marathon<small> · 21.0975 km</small></label>
         </div>
       </div>
 
-      <p class="control-label" id="presetLabel" style="margin-top:16px">
-        Choose a goal time to get started
-      </p>
-
-      <nav class="goal-presets" aria-labelledby="presetLabel">
-        <a class="goal-preset" data-goal-seconds="10800" href="?h=3&amp;m=0&amp;s=0&amp;unit=km&amp;strategy=even#generator" aria-label="Set a 3:00 goal">3:00 band</a>
-        <a class="goal-preset" data-goal-seconds="12600" href="?h=3&amp;m=30&amp;s=0&amp;unit=km&amp;strategy=even#generator" aria-label="Set a 3:30 goal">3:30 band</a>
-        <a class="goal-preset" data-goal-seconds="14400" href="?h=4&amp;m=0&amp;s=0&amp;unit=km&amp;strategy=even#generator" aria-label="Set a 4:00 goal" aria-current="true">4:00 band</a>
-        <a class="goal-preset" data-goal-seconds="16200" href="?h=4&amp;m=30&amp;s=0&amp;unit=km&amp;strategy=even#generator" aria-label="Set a 4:30 goal">4:30 band</a>
-        <a class="goal-preset" data-goal-seconds="18000" href="?h=5&amp;m=0&amp;s=0&amp;unit=km&amp;strategy=even#generator" aria-label="Set a 5:00 goal">5:00 band</a>
-        <a class="goal-preset" data-goal-seconds="19800" href="?h=5&amp;m=30&amp;s=0&amp;unit=km&amp;strategy=even#generator" aria-label="Set a 5:30 goal">5:30 band</a>
-      </nav>
-
-      <p class="field-help">
-        Or enter any goal time below. These shortcuts change only your finish time.
-      </p>
-
-      <noscript>
-        <p>
-          Enable JavaScript to customise, print or download a pace band.
-          The 4-hour example below remains visible.
-        </p>
-      </noscript>
 
       <div class="control-grid">
         <div class="control-group">
@@ -551,6 +507,38 @@
           <p class="field-error" id="goalError" aria-live="polite"></p>
         </div>
 
+        <div class="control-group">
+          <label for="unit">Primary unit</label>
+
+          <select id="unit">
+            <option value="km" selected>Kilometres</option>
+            <option value="mi">Miles</option>
+          </select>
+        </div>
+
+      </div>
+      <div id="miniBand" hidden aria-live="polite" aria-atomic="true"></div>
+      <div class="action-row">
+        <button class="btn btn-primary-strong" id="printBtn" type="button">Print bands / Save PDF</button>
+        <button class="btn secondary" id="downloadBtn" type="button">Download phone card (PNG)</button>
+      </div>
+
+      <div class="status-line" id="status" role="status" aria-live="polite"></div>
+      <p class="field-help"><a href="#outputs">Full preview</a> · <a href="#howto">Printing guide</a> · <a href="#faq">FAQ</a></p>
+      <div class="control-grid">
+        <div class="control-group">
+          <label for="strategy">Pacing plan</label>
+
+          <select id="strategy">
+            <option value="even" selected>Even pace</option>
+            <option value="controlled">Controlled start</option>
+            <option value="negative">Gradual negative split</option>
+          </select>
+
+          <p class="field-help" id="strategyHelp">
+            Hold the same planned average pace from start to finish.
+          </p>
+        </div>
         <details class="control-group pace-conversion">
           <summary>Calculate a goal from pace (optional)</summary>
           <span class="control-label" id="paceLabel">Calculate a goal from pace per kilometre</span>
@@ -569,28 +557,6 @@
           <p class="field-error" id="paceError" aria-live="polite"></p>
         </details>
 
-        <div class="control-group">
-          <label for="unit">Primary unit</label>
-
-          <select id="unit">
-            <option value="km" selected>Kilometres</option>
-            <option value="mi">Miles</option>
-          </select>
-        </div>
-
-        <div class="control-group">
-          <label for="strategy">Pacing plan</label>
-
-          <select id="strategy">
-            <option value="even" selected>Even pace</option>
-            <option value="controlled">Controlled start</option>
-            <option value="negative">Gradual negative split</option>
-          </select>
-
-          <p class="field-help" id="strategyHelp">
-            Hold the same planned average pace from start to finish.
-          </p>
-        </div>
       </div>
 
       <div class="strategy-settings">
@@ -652,33 +618,33 @@
         <p class="field-error" id="strategyError" aria-live="polite"></p>
       </div>
 
-      <div class="control-grid">
-        <div class="control-group">
-          <label for="readingDirection">Reading direction</label>
-          <select id="readingDirection" aria-describedby="readingHelp">
-            <option value="along" selected>Along the band (standard)</option>
-            <option value="across">Across the band (rotated 90°)</option>
-          </select>
-          <p class="field-help" id="readingHelp">Text follows the length of the strip around your wrist. Both options keep the band 38 mm wide.</p>
-        </div>
-        <div class="control-group">
-          <label for="paper">Print paper</label>
-          <select id="paper"><option value="a4" selected>A4 landscape</option><option value="letter">US Letter landscape</option></select>
-        </div>
-        <div class="control-group">
-          <label for="wristSize">Wrist circumference</label>
-          <select id="wristSize">
-            <option value="150">15 cm</option><option value="170" selected>17 cm</option>
-            <option value="190">19 cm</option><option value="200">20 cm</option>
-          </select>
-          <p class="field-help">Adds a 24 mm blank tape overlap. Measure around your wrist and check the printed band before race day.</p>
-        </div>
-      </div>
-
       <details class="advanced-options">
-        <summary>Share, checkpoint sheet and optional details</summary>
+        <summary>Wrist size, orientation, paper, optional labels and sharing</summary>
 
         <div class="advanced-inner">
+          <div class="control-grid">
+            <div class="control-group">
+              <label for="readingDirection">Reading direction</label>
+              <select id="readingDirection" aria-describedby="readingHelp">
+                <option value="along" selected>Along the band (standard)</option>
+                <option value="across">Across the band (rotated 90°)</option>
+              </select>
+              <p class="field-help" id="readingHelp">Text follows the length of the strip around your wrist. Both options keep the band 38 mm wide.</p>
+            </div>
+            <div class="control-group">
+              <label for="paper">Print paper</label>
+              <select id="paper"><option value="a4" selected>A4 landscape</option><option value="letter">US Letter landscape</option></select>
+            </div>
+            <div class="control-group">
+              <label for="wristSize">Wrist circumference</label>
+              <select id="wristSize">
+                <option value="150">15 cm</option><option value="170" selected>17 cm</option>
+                <option value="190">19 cm</option><option value="200">20 cm</option>
+              </select>
+              <p class="field-help">Adds a 24 mm blank tape overlap. Measure around your wrist and check the printed band before race day.</p>
+            </div>
+          </div>
+
           <div class="action-row secondary-exports">
             <button class="btn secondary" id="copyBtn" type="button">Copy share link</button>
             <button class="btn secondary" id="printA4Btn" type="button">Print checkpoint sheet</button>
@@ -710,16 +676,43 @@
         </div>
       </details>
 
-      <div class="action-row">
-        <button class="btn btn-primary-strong" id="printBtn" type="button">Print bands / Save PDF</button>
-        <button class="btn secondary" id="downloadBtn" type="button">Download phone card (PNG)</button>
-      </div>
+      <p class="control-label" id="presetLabel" style="margin-top:16px">
+        Choose a goal time to get started
+      </p>
 
-      <div class="status-line" id="status" role="status" aria-live="polite"></div>
+      <nav class="goal-presets" aria-labelledby="presetLabel">
+        <a class="goal-preset" data-goal-seconds="10800" href="?h=3&amp;m=0&amp;s=0&amp;unit=km&amp;strategy=even#generator" aria-label="Set a 3:00 goal">3:00 band</a>
+        <a class="goal-preset" data-goal-seconds="12600" href="?h=3&amp;m=30&amp;s=0&amp;unit=km&amp;strategy=even#generator" aria-label="Set a 3:30 goal">3:30 band</a>
+        <a class="goal-preset" data-goal-seconds="14400" href="?h=4&amp;m=0&amp;s=0&amp;unit=km&amp;strategy=even#generator" aria-label="Set a 4:00 goal" aria-current="true">4:00 band</a>
+        <a class="goal-preset" data-goal-seconds="16200" href="?h=4&amp;m=30&amp;s=0&amp;unit=km&amp;strategy=even#generator" aria-label="Set a 4:30 goal">4:30 band</a>
+        <a class="goal-preset" data-goal-seconds="18000" href="?h=5&amp;m=0&amp;s=0&amp;unit=km&amp;strategy=even#generator" aria-label="Set a 5:00 goal">5:00 band</a>
+        <a class="goal-preset" data-goal-seconds="19800" href="?h=5&amp;m=30&amp;s=0&amp;unit=km&amp;strategy=even#generator" aria-label="Set a 5:30 goal">5:30 band</a>
+      </nav>
+
+      <p class="field-help">
+        Or enter any goal time below. These shortcuts change only your finish time.
+      </p>
+
+      <noscript>
+        <p>
+          Enable JavaScript to customise, print or download a pace band.
+          The 4-hour example below remains visible.
+        </p>
+      </noscript>
     </section>
 
     <section id="outputs" class="card">
       <h2>Your pace band and phone card</h2>
+    <p class="sub generator-intro">
+      Create a <strong>free printable marathon or half-marathon pace band</strong> in kilometres or miles.
+      Enter your goal finish time to build a custom wrist band with cumulative checkpoint times,
+      using even pacing, a controlled start or a gradual negative split.
+    </p>
+
+    <p class="muted generator-intro intro-benefits">
+      Print three wrist bands at actual size, save as PDF from your browser's print dialog,
+      or download a matching race-day phone card. No sign-up required.
+    </p>
 
       <p class="muted" id="outputDescription">
         Example: a 4:00:00 marathon pace band in kilometres using even pacing.
@@ -825,6 +818,12 @@
 
     </section>
 
+    <p class="tiny muted" style="margin-top:10px">
+      Need a standard calculator too? Use the
+      <a href="/marathon-pace-calculator/"><strong>Marathon Pace Calculator</strong></a> ·
+      Read <a href="/blog/marathon-splits/"><strong>Marathon splits explained</strong></a> ·
+      <a href="/blog/time-in-the-bank-math/"><strong>Why starting too fast fails</strong></a>
+    </p>
     <section id="howto" class="card">
       <h2>How to print and wear your pace band</h2>
       <p>Choose <strong>Along the band</strong> for the standard text direction, or <strong>Across the band</strong> to rotate the text 90° for a different wrist-reading position. The preview and printed bands use the same choice. Both keep the same 38 mm width, checkpoints and elapsed times.</p>
@@ -976,9 +975,7 @@
     // The shared loader owns consent and parameter filtering, including after withdrawal.
     function trackBand(eventName, parameters){
       if(window.self !== window.top || typeof window.mpkmTrackBand !== "function") return false;
-      return window.mpkmTrackBand(eventName, Object.assign({
-        race_distance: raceKm() === HALF_MARATHON_KM ? "half_marathon" : "marathon"
-      }, parameters || {}));
+      return window.mpkmTrackBand(eventName, parameters);
     }
     function recordCustomisedPlan(){
       if(customisedPlanRecorded || !validateInputs()) return;
@@ -1565,6 +1562,8 @@
         "Text follows the length of the strip around your wrist. Both options keep the band 38 mm wide.";
       var valid = validateInputs();
       document.getElementById('outputs').hidden = !valid;
+      var mini = document.getElementById('miniBand');
+      mini.hidden = !valid;
       [printBtn, printBtnInline, downloadBtn, downloadBtnInline, copyBtn, copyEmbedBtn,
         document.getElementById('printA4Btn')].forEach(function(button){
         button.disabled = !valid;
@@ -1593,6 +1592,11 @@
       updateControlledExample(total);
 
       var rows = checkpointRows(total);
+      mini.innerHTML = rows.filter(function(row, index){
+        return index === 0 || row.label === "HALF" || row.label === "FINISH";
+      }).map(function(row){
+        return '<span>' + row.label + '<strong>' + row.time + '</strong></span>';
+      }).join("");
       var band = bandHTML(total, rows);
       document.documentElement.style.setProperty("--band-length", (Number(elWristSize.value) + 24) + "mm");
       document.getElementById("paperPageStyle").textContent =
@@ -1799,7 +1803,6 @@
 
       var total = goalSeconds();
       var rows = checkpointRows(total);
-      trackBand("pace_band_phone_generation", {output_type: "phone_png"});
       var svg = buildPhoneSVG(total, rows);
       var svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
       var svgURL = URL.createObjectURL(svgBlob);
@@ -1819,21 +1822,26 @@
 
         if(canvas.toBlob){
           canvas.toBlob(function(blob){
-            if(!blob){
+            if(!blob || !blob.size){
               showStatus("The image could not be generated in this browser.");
               return;
             }
 
             triggerBlobDownload(blob, filename);
-            trackBand("pace_band_download_intent", {output_type: "phone_png"});
+            trackBand("pace_band_phone_generation", {output_type: "phone_png"});
             showStatus("Phone card download started.");
           }, "image/png");
         } else {
           var link = document.createElement("a");
-          link.href = canvas.toDataURL("image/png");
+          var png = canvas.toDataURL("image/png");
+          if(!/^data:image\/png;base64,.+/.test(png)){
+            showStatus("The image could not be generated in this browser.");
+            return;
+          }
+          link.href = png;
           link.download = filename;
           link.click();
-          trackBand("pace_band_download_intent", {output_type: "phone_png"});
+          trackBand("pace_band_phone_generation", {output_type: "phone_png"});
           showStatus("Phone card download started.");
         }
       };
@@ -1846,15 +1854,21 @@
       image.src = svgURL;
     }
 
-    function printBands(){
-      if(!render()) return;
-      trackBand("pace_band_print_intent", {output_type: "wrist"});
-      document.body.dataset.printLayout = 'wrist';
-      embedCode.value = buildEmbedSnippet(buildShareURL());
-      window.setTimeout(function(){ window.print(); }, 80);
+    function requestPrint(layout, explicit){
+      window.setTimeout(function(){
+        window.print();
+        if(explicit) trackBand("pace_band_print_intent", {output_type: layout});
+      }, 80);
     }
 
-    function printCheckpointSheet(){
+    function printBands(event){
+      if(!render()) return;
+      document.body.dataset.printLayout = 'wrist';
+      embedCode.value = buildEmbedSnippet(buildShareURL());
+      requestPrint(document.body.dataset.printLayout, event?.type === 'click');
+    }
+
+    function printCheckpointSheet(event){
       if(!render()) return;
       var total = goalSeconds();
       var rows = checkpointRows(total).map(function(row){
@@ -1864,10 +1878,9 @@
         '<p>' + escapeHTML(strategyLabel()) + ' · All times are cumulative elapsed times, including stops.</p>' +
         '<table><thead><tr><th scope="col">Checkpoint</th><th scope="col">Elapsed time</th></tr></thead><tbody>' + rows + '</tbody></table>' +
         '<p>' + escapeHTML(raceLabel()) + ' distance: ' + raceKm() + ' km · marathonpacekm.com</p>';
-      trackBand('pace_band_print_intent', {output_type: 'checkpoints'});
       document.body.dataset.printLayout = 'checkpoints';
       embedCode.value = buildEmbedSnippet(buildShareURL());
-      window.setTimeout(function(){ window.print(); }, 80);
+      requestPrint(document.body.dataset.printLayout, event?.type === 'click');
     }
     document.getElementById('printA4Btn').addEventListener('click', printCheckpointSheet);
 
