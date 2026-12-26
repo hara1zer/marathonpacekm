@@ -43,3 +43,19 @@ for case in manifest:
  results.append({'file':case['file'],'pages':1,'width_mm':w,'height_mm':h,'reading':case.get('reading','along'),'verified':True})
 (root/'pdf-results.json').write_text(json.dumps(results,indent=2))
 print(f'{len(results)} actual PDFs passed page count, paper dimensions, margins, copy count, fonts and calibration checks')
+
+sheets=json.loads((root/'sheets.json').read_text())
+assert len(sheets)==24
+for case in sheets:
+ with fitz.open(root/case['file']) as doc:
+  assert len(doc)==1, case['file']
+  page=doc[0]
+  w,h=(297,210) if case['paper']=='a4' else (279.4,215.9)
+  assert abs(page.rect.width*25.4/72-w)<0.5 and abs(page.rect.height*25.4/72-h)<0.5
+  words=page.get_text('words')
+  tokens=[word[4] for word in words]
+  assert tokens.count('HALF')==tokens.count('FINISH')==1, case['file']
+  assert all(t in tokens for t in case['expected']), case['file']
+  assert all(x>=27 and y>=27 and r<=page.rect.width-27 and b<=page.rect.height-27
+             for x,y,r,b,*_ in words), case['file']
+print(f'{len(sheets)} detailed checkpoint PDFs passed page size, margins and elapsed time checks')

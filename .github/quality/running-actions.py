@@ -70,6 +70,8 @@ def check(choice, width):
     page.wait_for_function('window.printed')
     expect()
     page.click('details.advanced-options > summary')
+    page.select_option('#sheetDetail', 'all')
+    expect()
     for button in ['#printBtn', '#printA4Btn']:
         page.evaluate('window.printed = false')
         page.click(button)

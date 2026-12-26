@@ -57,7 +57,7 @@ function load(search = '') {
     'miniBand','summaryCards','wristPreview','phonePreview','splitTableWrap','splitSummary',
     'embedCode','status','outputDescription','printBand1','printBand2','printBand3',
     'downloadBtn','downloadBtnInline','printBtn','printBtnInline','copyBtn','copyEmbedBtn',
-    'printA4Btn','outputs','paperPageStyle','bandDimension','bandHeading','bandSummary','readingHelp'];
+    'sheetDetail','allSplits','printA4Btn','outputs','paperPageStyle','bandDimension','bandHeading','bandSummary','readingHelp'];
   ids.forEach(id => element(id));
   const races = [element('marathon'), element('half')];
   races[0].value = 'marathon'; races[0].checked = true;

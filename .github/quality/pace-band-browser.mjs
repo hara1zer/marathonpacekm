@@ -67,7 +67,47 @@ try {
   await page.fill('#h','2');
   await page.fill('#m','0');
   assert.match(await page.locator('#miniBand').textContent(),/3 MI.*HALF1:00:00.*FINISH2:00:00/);
+  assert.equal(await page.inputValue('#sheetDetail'),'key');
+  await page.locator('#sheetDetail').press('End');
+  assert.equal(await page.inputValue('#sheetDetail'),'all');
+  await page.click('#printA4Btn');
+  await page.waitForFunction(()=>window.qaPrintRequested);
+  assert.equal(await page.locator('#checkpointPrint tbody tr').count(),15);
+  assert.equal(await page.locator('#wristPreview .band-time').count(),6);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.click('#printBtn');
+  assert.equal(await page.locator('body').getAttribute('data-print-layout'),'wrist');
  }
+ const sheets=[];
+ for(const [name,query,goal] of plans){
+  for(const strategy of ['even','controlled','negative']){
+   await go(query+'&sheet=all');
+   await page.selectOption('#strategy',strategy);
+   await page.click('.advanced-options > summary');
+   const unit=name.endsWith('mi')?'mi':'km';
+   const distance=name.startsWith('half')?21.0975:42.195;
+   const steps=distance/(unit==='mi'?1.609344:1);
+   const expected=await page.locator('#splitTableWrap tbody tr').evaluateAll(rows=>rows.map(r=>r.cells[2].textContent));
+   assert.equal(expected.length,Math.floor(steps)+1);
+   assert.equal(expected.at(-1),goal);
+   const labels=expected.map((_,i)=>i===expected.length-1?'FINISH':(i+1)+' '+unit);
+   const halfTime=await page.locator('#wristPreview .band-cell').filter({hasText:'HALF'}).locator('.band-time').textContent();
+   expected.splice(Math.floor(steps/2),0,halfTime);
+   labels.splice(Math.floor(steps/2),0,'HALF');
+   for(const paper of ['a4','letter']){
+    await page.selectOption('#paper',paper);
+    await page.evaluate(()=>{window.qaPrintRequested=false;});
+    await page.click('#printA4Btn');
+    await page.waitForFunction(()=>window.qaPrintRequested);
+    assert.deepEqual(await page.locator('#checkpointPrint tbody th').allTextContents(),labels);
+    assert.deepEqual(await page.locator('#checkpointPrint tbody td').allTextContents(),expected);
+    const file='sheet-'+[name,strategy,paper].join('-')+'.pdf';
+    await page.pdf({path:path.join(output,file),preferCSSPageSize:true});
+    sheets.push({file,paper,expected});
+   }
+  }
+ }
+ fs.writeFileSync(path.join(output,"sheets.json"),JSON.stringify(sheets));
  for(const [name,query,goal] of plans){
   for(const width of [1280,390,320]){
    await page.setViewportSize({width,height:900});await go(query);
@@ -114,7 +154,7 @@ try {
  for(const query of ['h=4&m=0&s=0&strategy=controlled&start=5','h=4&m=0&s=0&style=neg&offset=1&reading=across']){
   await go(query);assert.equal(await page.locator('#printBtn').isEnabled(),true);
   const before=await page.locator('#wristPreview').innerHTML();
-  await page.getByText('Wrist size, orientation, paper, optional labels and sharing',{exact:true}).click();
+  await page.click('.advanced-options > summary');
   await page.click('#copyBtn');await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('copied'));
   const url=await page.evaluate(()=>navigator.clipboard.readText());await page.goto(url);
   assert.equal(await page.locator('#wristPreview').innerHTML(),before);
@@ -141,7 +181,7 @@ try {
  // A four-hour rotated band must retain exact full-distance arithmetic.
  await go('h=4&m=0&s=0&reading=across');
  assert.deepEqual(await page.locator('#wristPreview .band-time').allTextContents(),['28:26','56:53','1:25:19','1:53:45','2:00:00','2:22:12','2:50:38','3:19:05','3:47:31','4:00:00']);
- await page.getByText('Wrist size, orientation, paper, optional labels and sharing',{exact:true}).click();
+ await page.click('.advanced-options > summary');
  await page.click('#printA4Btn');
  assert.equal(await page.locator('body').getAttribute('data-print-layout'),'checkpoints');
  assert.match(await page.locator('#checkpointPrint').textContent(),/2:22:12/);
