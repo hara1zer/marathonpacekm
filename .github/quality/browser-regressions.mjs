@@ -85,7 +85,7 @@ await test('Condition adjuster normal/hot and invalid fields',async()=>{
 await test('Pace band strategies preserve finish and A4 print/PNG work',async()=>{
  await go('/printable-pace-band/?h=4&m=0&s=0&strategy=even');
  for(const strategy of ['even','controlled','negative']){await page.selectOption('#strategy',strategy);assert.match(await page.locator('#outputs').innerText(),/4:00:00|4:00/);}
- await page.getByText('Share, checkpoint sheet and optional details',{exact:true}).click();
+ await page.locator('.advanced-options > summary').click();
  await page.evaluate(()=>{window.print=()=>window.printed=true;});await page.click('#printA4Btn');await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>document.body.dataset.printLayout),'checkpoints');assert.ok(await page.evaluate(()=>window.printed));assert.match(await text('checkpointPrint'),/4:00:00/);
  await page.pdf({path:output+'/checkpoint-a4.pdf',format:'A4'});
  await page.click('#printBtn');assert.equal(await page.evaluate(()=>document.body.dataset.printLayout),'wrist');await page.pdf({path:output+'/wrist-band.pdf',format:'A4'});

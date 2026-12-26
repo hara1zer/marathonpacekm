@@ -14,7 +14,7 @@ function load(search = '') {
       textContent: '', innerHTML: '', dataset: {}, attributes: {},
       style: { setProperty() {} },
       addEventListener(type, fn) { (listeners[type] ??= []).push(fn); },
-      fire(type = 'input') { for (const fn of listeners[type] ?? []) fn({preventDefault() {}, button: 0}); },
+      fire(type = 'input') { for (const fn of listeners[type] ?? []) fn({type, preventDefault() {}, button: 0}); },
       setAttribute(key, val) { this.attributes[key] = val; },
       removeAttribute(key) { delete this.attributes[key]; },
       getAttribute(key) { return this.attributes[key] ?? null; },
@@ -54,7 +54,7 @@ function load(search = '') {
   })) element(id, value);
   const ids = ['goalError','paceError','strategyError','paceLabel','strategyHelp','controlledSettings',
     'negativeSettings','evenSettings','evenFiveK','controlledFiveK','controlledRecovery',
-    'summaryCards','wristPreview','phonePreview','splitTableWrap','splitSummary',
+    'miniBand','summaryCards','wristPreview','phonePreview','splitTableWrap','splitSummary',
     'embedCode','status','outputDescription','printBand1','printBand2','printBand3',
     'downloadBtn','downloadBtnInline','printBtn','printBtnInline','copyBtn','copyEmbedBtn',
     'printA4Btn','outputs','paperPageStyle','bandDimension','bandHeading','bandSummary','readingHelp'];
@@ -90,7 +90,7 @@ function load(search = '') {
     window: {
       location: {href: 'https://marathonpacekm.com/printable-pace-band/' + search, search, origin:'https://marathonpacekm.com', pathname:'/printable-pace-band/'},
       mpkmTrackBand(name, params) { context.events.push(['event', name, params]); return true; },
-      setTimeout() { return 1; }, clearTimeout() {}, print() { context.prints++; },
+      setTimeout(fn, delay) { if (delay === 80) fn(); return 1; }, clearTimeout() {}, print() { context.prints++; },
       isSecureContext: false
     },
     URL, URLSearchParams, Blob, Image: class {},

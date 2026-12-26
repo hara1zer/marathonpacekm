@@ -436,7 +436,7 @@
     updateSplitTable();
     if (explicit) {
       $('result-announcement').textContent = `${DISTANCES[current.distance]}, ${clock(current.total)}. Average pace ${pace(current.total / current.distance)} per kilometre and ${pace(current.total * MILE / current.distance)} per mile. Splits updated.`;
-      emitAction('calculate', {source, mode: selectedMode(), distance: current.distance});
+      if (source === 'submit') emitAction('calculate');
     }
     return true;
   }

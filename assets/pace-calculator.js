@@ -98,14 +98,32 @@
     try { await navigator.clipboard.writeText($('shareUrl').value); $(id).textContent = 'Copied share link.'; }
     catch { $(id).textContent = 'Select and copy the share link below.'; }
   }
-  $('calcBtn').addEventListener('click',compute);
+  function action(action) {
+    document.dispatchEvent(new CustomEvent('mpk:action', {detail: {action}}));
+  }
+  $('calcBtn').addEventListener('click', () => {
+    if (compute()) action('calculate');
+  });
+  $('selectedBandLink').addEventListener('click', event => {
+    if (!compute() || !state.band) return event.preventDefault();
+    action('open_pace_band');
+  });
   fields.forEach(id => $(id).addEventListener('input',compute));
   $('resetBtn').addEventListener('click',()=>{fields.forEach(id=>$(id).value=defaults[id]);compute();});
   $('copyShareBtn').addEventListener('click',()=>copy('calcShareMsg'));
   $('copyShareBtn2').addEventListener('click',()=>copy('shareMsg'));
-  $('openShareBtn').addEventListener('click',()=>{if(compute() && state.band) window.open($('shareUrl').value,'_blank','noopener');});
-  $('pdfBtn').addEventListener('click',()=>{if(compute() && state.band) window.open($('shareUrl').value+'&autoPrint=1','_blank','noopener');});
-  $('printThisBtn').addEventListener('click',()=>{if(compute()) window.print();});
+  function openBand(suffix) {
+    if (!compute() || !state.band) return;
+    window.open($('shareUrl').value + suffix, '_blank', 'noopener');
+    action('open_pace_band');
+  }
+  $('openShareBtn').addEventListener('click', () => openBand(''));
+  $('pdfBtn').addEventListener('click', () => openBand('&autoPrint=1'));
+  $('printThisBtn').addEventListener('click', () => {
+    if (!compute()) return;
+    window.print();
+    action('print_reference');
+  });
   window.addEventListener('popstate',()=>{applyQuery();compute();});
   applyQuery(); compute();
 })();
