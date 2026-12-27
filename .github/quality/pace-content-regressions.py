@@ -65,7 +65,8 @@ assert len(guide.xpath('//*[@id="run-walk-form"]'))==1
 assert guide.xpath('//*[@id="h"]/@value')==['5']
 assert guide.xpath('//*[@id="run-walk-form"]/@hidden')==['']
 for route in ['/blog/run-walk-marathon-pacing/','/5-00-marathon-pace-km/']:
- assert doc(route).xpath('//script[@src="/assets/run-walk.js?v=20261104a"]')
+ version='16' if route.startswith('/blog/') else '20261104a'
+ assert doc(route).xpath(f'//script[@src="/assets/run-walk.js?v={version}"]')
 assert '6:46.2 / km' in guide.text_content()
 hard=doc('/blog/why-marathon-pace-feels-harder-some-days/')
 assert 'one session is noise, three sessions is a trend' not in hard.text_content().lower()

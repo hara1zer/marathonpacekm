@@ -63,6 +63,92 @@ await test('The embedded run-walk guide uses the same component and arithmetic a
     await page.fill('#rw-run','');assert.equal(await page.locator('#rw-output').isVisible(),false);
   }
 });
+await test('Run-walk schedule agrees with the guide for a four-hour target',async()=>{
+  await go('/blog/run-walk-marathon-pacing/');
+  await page.fill('#h','4');
+  await page.locator('#run-walk-form button[type="submit"]').click();
+  assert.equal(await text('rw-running-pace'),'5:18.8 / km');
+  const plan=await page.evaluate(()=>window.MPKMRunWalk.schedule({
+    target:14400,run:540,walk:60,walkingPace:600,stops:[{km:20,seconds:300}]
+  }));
+  assert.equal(plan.runningPace.toFixed(1),'318.8');
+  const stop=plan.rows.find(row=>row.km===20);
+  assert.equal(stop.departure-stop.arrival,300);
+  assert.equal(plan.rows.at(-1).arrival,14400);
+});
+await test('Custom run-walk arrivals stay consistent through preview, paper, sharing and phone',async()=>{
+  for(const width of [375,1280]){
+    await page.setViewportSize({width,height:850});
+    await go('/blog/run-walk-marathon-pacing/');
+    await page.fill('#h','4');
+    const link=page.locator('#rw-band');
+    await page.locator('#rw-list input').nth(1).fill('60');
+    assert.equal(await link.getAttribute('href'),null);
+    assert.equal(await link.isVisible(),false);
+    await page.locator('#rw-list input').nth(1).fill('300');
+    await link.scrollIntoViewIfNeeded();
+    await page.screenshot({path:path.join(output,'guide-band-'+width+'.png')});
+    await link.click();
+    await page.waitForURL('**/printable-pace-band/**');
+    await page.evaluate(()=>{window.print=()=>window.printed=true;});
+    assert.equal(await page.inputValue('#strategy'),'runwalk');
+    assert.match(await text('intervalDetails'),/20 km: arrive 1:51:26, leave 1:56:26/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.screenshot({path:path.join(output,'custom-'+width+'.png')});
+    const times=['1:23:27','1:51:26','2:02:16','2:23:56','4:00:00'];
+    for(const id of ['wristPreview','phonePreview','printBand1','printBand2','printBand3']){
+      const content=await page.locator('#'+id).textContent();
+      for(const t of times) assert.ok(content.includes(t),id+' '+t);
+    }
+    await page.click('#printBtn');
+    await page.waitForFunction(()=>window.printed);
+    await page.pdf({path:path.join(output,'custom-'+width+'.pdf'),preferCSSPageSize:true});
+    await page.click('.advanced-options summary');
+    for(const detail of ['key','all']){
+      await page.selectOption('#sheetDetail',detail);
+      await page.click('#printA4Btn');
+      const sheet=await page.locator('#checkpointPrint').textContent();
+      for(const t of times) assert.ok(sheet.includes(t),detail+' '+t);
+      await page.pdf({path:path.join(output,'custom-'+width+'-'+detail+'.pdf'),preferCSSPageSize:true});
+    }
+    const download=page.waitForEvent('download');
+    await page.click('#downloadBtn');
+    await (await download).saveAs(path.join(output,'card-'+width+'.png'));
+    await page.fill('#m','10');
+    assert.match(await text('miniBand'),/4:10:00/);
+    await page.selectOption('#unit','mi');
+    assert.match(await text('phonePreview'),/3 MI/);
+    await page.click('#printA4Btn');
+    assert.match(await page.locator('#checkpointPrint').textContent(),/4:10:00/);
+    const changed=page.waitForEvent('download');
+    await page.click('#downloadBtn');
+    await (await changed).saveAs(path.join(output,'changed-'+width+'.png'));
+    const share=await page.locator('#embedCode').evaluate(el=>new DOMParser().parseFromString(el.value,'text/html').querySelector('iframe').src);
+    await page.goto(share);
+    assert.equal(await page.inputValue('#strategy'),'runwalk');
+    assert.match(await text('intervalDetails'),/20 km/);
+    await page.click('#editIntervals');
+    await page.waitForURL('**/blog/run-walk-marathon-pacing/**');
+    assert.equal(await page.inputValue('#m'),'10');
+    assert.equal(await page.inputValue('#rw-unit'),'mi');
+    await page.click('#rw-add');
+    const stops=page.locator('#rw-list input');
+    await stops.nth(1).fill('120');
+    await stops.nth(2).fill('30');
+    await stops.nth(3).fill('180');
+    assert.deepEqual(new URL(await link.getAttribute('href'),base).searchParams.getAll('stop'),['20:120','30:180']);
+    await stops.nth(2).fill('43');
+    assert.equal(await link.getAttribute('href'),null);
+    await page.getByRole('button',{name:'Remove stop 2'}).click();
+    await page.fill('#rw-stops','0');
+    await link.click();
+    await page.waitForURL('**/printable-pace-band/**');
+    assert.match(await text('intervalDetails'),/No stops/);
+    await go('/printable-pace-band/?h=4&m=0&s=0&unit=km&strategy=even');
+    assert.equal(await page.inputValue('#strategy'),'even');
+    assert.match(await text('miniBand'),/2:00:00/);
+  }
+});
 await test('Existing mile reference converts direct pace and clears invalid output',async()=>{
   await go('/marathon-pace-chart-min-per-mile/');assert.equal(await text('pc-summary'),'5:00.0 /km = 8:02.8 /mile');
   await page.selectOption('#pc-unit','mile');await page.fill('#pc-value','8:00');assert.equal(await text('pc-summary'),'4:58.3 /km = 8:00.0 /mile');
