@@ -100,6 +100,7 @@
       outline-offset: 3px;
     }
 
+    #intervalSummary { margin-top: 16px; }
     #miniBand:not([hidden]) { display:grid; grid-template-columns:repeat(3,1fr); margin-top:14px; background:var(--band-ink); color:white; border-radius:10px; text-align:center; font-variant-numeric:tabular-nums; }
     #miniBand span { padding:10px 0; font-size:12px; }
     #miniBand span + span { border-left:1px dashed #ffffff66; }
@@ -520,6 +521,11 @@
           </select>
         </div>
 
+      </div>
+      <div id="intervalSummary" hidden>
+        <strong>Run-walk marathon</strong>
+        <p id="intervalDetails" class="field-help"></p>
+        <a id="editIntervals" href="/blog/run-walk-marathon-pacing/#calculator">Edit intervals and stops</a>
       </div>
       <div id="miniBand" hidden aria-live="polite" aria-atomic="true"></div>
       <div class="action-row">
@@ -1032,6 +1038,36 @@
         (Number(elPaceM.value) * 60 + Number(elPaceS.value)) > 0;
     }
 
+    var intervalPlan = null;
+    var intervalTimes = null;
+
+    function runWalkSchedule(total){
+      if(!intervalPlan || total >= 86400 || raceKm() !== MARATHON_KM) return null;
+      var step = elUnit.value === "mi" ? KM_PER_MILE : 1;
+      var checkpoints = checkpointDefinitions().map(function(point){ return point.km; });
+      for(var i = 1; i * step < MARATHON_KM; i++) checkpoints.push(i * step);
+      var schedule = window.MPKMRunWalk.schedule({...intervalPlan, target:total, checkpoints});
+      return schedule && new Map(schedule.rows.map(function(row){ return [row.km, row]; }));
+    }
+
+    function showIntervals(){
+      var summary = document.getElementById("intervalSummary");
+      if(!summary) return;
+      summary.hidden = !intervalTimes;
+      if(!intervalTimes) return;
+      var pauses = [];
+      intervalTimes.forEach(function(row){
+        if(row.departure > row.arrival){
+          pauses.push(row.km + " km: arrive " + formatElapsed(row.arrival) + ", leave " + formatElapsed(row.departure));
+        }
+      });
+      document.getElementById("intervalDetails").textContent = strategyCue() + ". " +
+        (pauses.length ? pauses.join(" · ") : "No stops.");
+      var params = new URLSearchParams({h:elH.value, m:elM.value, s:elS.value, unit:elUnit.value});
+      window.MPKMRunWalk.writePlan(params, intervalPlan);
+      document.getElementById("editIntervals").href = "/blog/run-walk-marathon-pacing/?" + params + "#calculator";
+    }
+
     function validateInputs(){
       var goalValid = validInteger(elH, 0, 24) &&
         validInteger(elM, 0, 59) && validInteger(elS, 0, 59) &&
@@ -1046,6 +1082,8 @@
         (loadedStrategyValues[strategyInput.id] === strategyInput.value ||
           (strategyInput.checkValidity() && (elStrategy.value !== "controlled" || Number.isInteger(strategyValue))))
       );
+      intervalTimes = elStrategy.value === "runwalk" && goalValid ? runWalkSchedule(goalSeconds()) : null;
+      if(elStrategy.value === "runwalk") strategyValid = !!intervalTimes;
       var strategyIncrementValid = strategyValid;
       if(strategyValid && goalValid && elStrategy.value === "controlled"){
         strategyValid = goalSeconds() > Number(elStartCushion.value) *
@@ -1061,6 +1099,9 @@
         (strategyIncrementValid ? "This adjustment is too large for the goal time. Choose a smaller amount or a longer goal." :
           (elStrategy.value === "controlled" ? "Enter a cushion from 0 to 120 seconds in whole seconds." :
             "Enter a margin from 0 to 10 minutes in steps of 0.5."));
+      if(elStrategy.value === "runwalk" && !strategyValid){
+        strategyError.textContent = "This run-walk plan needs a full marathon and a feasible goal. Check the plan in the run-walk calculator or choose another strategy.";
+      }
       [elH, elM, elS].forEach(function(el){ el.setAttribute("aria-invalid", String(!goalValid)); });
       [elPaceM, elPaceS].forEach(function(el){ el.setAttribute("aria-invalid", String(!paceValid || paceConversionError)); });
       elStartCushion.setAttribute("aria-invalid", String(elStrategy.value === "controlled" && !strategyValid));
@@ -1177,12 +1218,19 @@
     }
 
     function strategyLabel(){
+      if(intervalTimes) return "Run-walk";
       if(elStrategy.value === "negative") return "Negative split";
       if(elStrategy.value === "even") return "Even pace";
       return "Controlled start";
     }
 
     function strategyCue(){
+      if(intervalTimes){
+        var stopCue = intervalPlan.stops.length === 1 ?
+          intervalPlan.stopped + " s at " + intervalPlan.stops[0].km + " km" : intervalPlan.stopped + " s stopped";
+        return "Run " + intervalPlan.run / 60 + " min, walk " + intervalPlan.walk / 60 +
+          " min · " + stopCue + ". Times show arrival";
+      }
       if(elStrategy.value === "negative"){
         var margin = clamp(elNegativeMargin.value, 0, 10);
         return "Build gradually · second half " +
@@ -1205,6 +1253,7 @@
       var lengthKm = raceKm();
       var distance = Math.max(0, Math.min(lengthKm, distanceKm));
       if(distance >= lengthKm) return total;
+      if(intervalTimes) return intervalTimes.get(distance).arrival;
 
       var averagePace = total / lengthKm;
       var strategy = elStrategy.value;
@@ -1337,6 +1386,7 @@
       var unit = elUnit.value;
       var primaryPace = formatPace(paceSecondsForUnit(total, unit));
 
+      if(intervalTimes && !elRaceName.value.trim()) race = "Run-walk";
       var cells = rows.map(function(row){
         return (
           '<div class="band-cell">' +
@@ -1450,7 +1500,9 @@
       negativeSettings.hidden = strategy !== "negative";
       evenSettings.hidden = strategy !== "even";
 
-      if(strategy === "negative"){
+      if(strategy === "runwalk"){
+        strategyHelp.textContent = "The interval timer pauses during stops. Times show arrival before any stop at that marker.";
+      } else if(strategy === "negative"){
         strategyHelp.textContent =
           "Increase pace progressively across the race with no halfway jump.";
       } else if(strategy === "even"){
@@ -1523,6 +1575,7 @@
       url.searchParams.set("distance", raceKm() === HALF_MARATHON_KM ? "half" : "marathon");
       url.searchParams.set("unit", elUnit.value);
       url.searchParams.set("strategy", elStrategy.value);
+      if(elStrategy.value === "runwalk" && intervalPlan) window.MPKMRunWalk.writePlan(url.searchParams, intervalPlan);
       url.searchParams.set("paper", elPaper.value);
       if(sheetDetail.value === "all") url.searchParams.set("sheet", "all");
       url.searchParams.set("wrist", elWristSize.value);
@@ -1577,6 +1630,7 @@
         "Text is rotated 90° across the strip. Try this position with your forearm held across your body. The band stays 38 mm wide." :
         "Text follows the length of the strip around your wrist. Both options keep the band 38 mm wide.";
       var valid = validateInputs();
+      showIntervals();
       document.getElementById('outputs').hidden = !valid;
       var mini = document.getElementById('miniBand');
       mini.hidden = !valid;
@@ -1585,13 +1639,16 @@
         button.disabled = !valid;
       });
       if(!valid){
+        printBand1.innerHTML = printBand2.innerHTML = printBand3.innerHTML = "";
+        if(document.body.dataset.printLayout === "checkpoints") document.getElementById("checkpointPrint").innerHTML = "";
+        embedCode.value = "";
         return false;
       }
 
       outputDescription.textContent =
         "Preview: a " + formatGoal(total) + " " + raceLabel().toLowerCase() + " pace band in " +
         (elUnit.value === "mi" ? "miles" : "kilometres") + " using " +
-        (elStrategy.value === "controlled" ?
+        (intervalTimes ? "run-walk intervals" : elStrategy.value === "controlled" ?
           "a controlled start" :
           elStrategy.value === "negative" ?
             "a gradual negative split" : "even pacing") +
@@ -1641,6 +1698,7 @@
       printBand1.innerHTML = band;
       printBand2.innerHTML = band;
       printBand3.innerHTML = band;
+      if(document.body.dataset.printLayout === "checkpoints") renderCheckpointSheet(total);
       embedCode.value = buildEmbedSnippet(buildShareURL());
 
       return true;
@@ -1910,13 +1968,16 @@
       return detailed ? '<div class="sheet-columns">' + tables + '</div>' : tables;
     }
 
-    function printCheckpointSheet(event){
-      if(!render()) return;
-      var total = goalSeconds();
+    function renderCheckpointSheet(total){
       document.getElementById('checkpointPrint').innerHTML = '<h1>' + escapeHTML(raceLabel()) + ' checkpoints: ' + escapeHTML(formatGoal(total)) + '</h1>' +
-        '<p>' + escapeHTML(strategyLabel()) + ' · All times are cumulative elapsed times, including stops.</p>' +
+        '<p>' + escapeHTML(intervalTimes ? strategyCue() : strategyLabel()) + ' · All times are cumulative elapsed times, including stops.</p>' +
         checkpointTables(total) +
         '<p>' + escapeHTML(raceLabel()) + ' distance: ' + raceKm() + ' km · marathonpacekm.com</p>';
+    }
+
+    function printCheckpointSheet(event){
+      if(!render()) return;
+      if(document.body.dataset.printLayout !== 'checkpoints') renderCheckpointSheet(goalSeconds());
       document.body.dataset.printLayout = 'checkpoints';
       embedCode.value = buildEmbedSnippet(buildShareURL());
       requestPrint(document.body.dataset.printLayout, event?.type === 'click');
@@ -1949,7 +2010,14 @@
       var strategy = query.get("strategy");
       var legacyStyle = query.get("style");
 
-      if(["controlled", "even", "negative"].indexOf(strategy) !== -1){
+      if(strategy === "runwalk"){
+        var validTarget = ["h", "m", "s"].every(function(key){
+          var value = query.get(key);
+          return /^\d+$/.test(value) && Number(value) <= (key === "h" ? 23 : 59);
+        });
+        intervalPlan = validTarget && window.MPKMRunWalk && window.MPKMRunWalk.readPlan(query);
+        elStrategy.value = strategy;
+      } else if(["controlled", "even", "negative"].indexOf(strategy) !== -1){
         elStrategy.value = strategy;
       } else if(legacyStyle === "neg"){
         elStrategy.value = "negative";
@@ -2127,7 +2195,22 @@
       });
     });
 
-    applyFromQuery();
+    // Ordinary links initialise synchronously. Only custom plans need the interval solver.
+    if(new URLSearchParams(window.location.search).get("strategy") === "runwalk"){
+      elStrategy.add(new Option("Run-walk", "runwalk"));
+      elStrategy.value = "runwalk";
+      render();
+      strategyError.textContent = "Loading run-walk plan…";
+      var solver = document.createElement("script");
+      solver.src = "/assets/run-walk.js?v=16";
+      solver.onload = applyFromQuery;
+      solver.onerror = function(){
+        strategyError.textContent = "Could not load the run-walk plan. Reload this page to try again.";
+      };
+      document.head.appendChild(solver);
+    } else {
+      applyFromQuery();
+    }
   })();
   </script>
 

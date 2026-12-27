@@ -26,7 +26,7 @@ GUIDES = [
     dict(slug='run-walk-marathon-pacing', modified='2026-11-10', title='Run-Walk Pace Calculator: Marathon Intervals & Stops',
          h1='Run-walk pace calculator and marathon pacing guide',
          description='Calculate the running pace for your marathon run-walk intervals, walking pace and stops. Compare ratios and partial final intervals with worked examples.', extra_css=['/assets/pace-guides.css?v=20261104a'],
-         extra_scripts=['/assets/run-walk.js?v=20261104a']),
+         extra_scripts=['/assets/run-walk.js?v=16']),
     dict(slug='marathon-taper', modified='2026-11-10', title='Marathon Taper: 2- and 3-Week Mileage Worksheet',
          h1='Marathon taper: compare two- and three-week mileage',
          description='Compare two- and three-week marathon tapers with editable mileage percentages, a checked daily example and race distance shown separately from training.'),

@@ -8,18 +8,34 @@
 <div><label for="rw-walk">Walk each interval (minutes)</label><input id="rw-walk" type="number" min="0.5" max="60" step="0.5" value="1" inputmode="decimal" required><small>0.5–60 minutes</small></div>
 <div><span class="field-label">Walking pace per kilometre</span><div class="walk-pace-fields"><div><label for="rw-walk-min">Minutes</label><input id="rw-walk-min" type="number" min="0" max="59" step="1" value="10" inputmode="numeric" required></div><div><label for="rw-walk-sec">Seconds</label><input id="rw-walk-sec" type="number" min="0" max="59" step="1" value="0" inputmode="numeric" required></div></div><small>Enter a pace you have actually measured.</small></div>
 <div><label for="rw-stops">Time standing still (minutes)</label><input id="rw-stops" type="number" min="0" max="120" step="0.5" value="5" inputmode="decimal" required><small>0–120 minutes; walking belongs in the intervals.</small></div></div>
+<div id="rw-locations">
+<h3>Planned stops</h3>
+<p id="rw-help">Enter each stop in kilometres from the start and seconds standing still. The example puts five minutes at 20 km. Set standing time to zero to skip stops.</p>
+<template id="rw-stop-template">
+<div class="run-walk-fields">
+<label>Distance (km)<input type="number" min="0.0001" max="42.1949" step="0.0001" inputmode="decimal" required></label>
+<label>Duration (seconds)<input type="number" min="1" max="7200" step="1" inputmode="numeric" required></label>
+<button class="btn secondary" type="button">Remove stop</button>
+</div>
+</template>
+<div id="rw-list"></div>
+<button type="button" class="btn secondary" id="rw-add">Add a stop</button>
+</div>
+<div class="guide-fields"><label>Band checkpoints<select id="rw-unit"><option value="km">Kilometres</option><option value="mi">Miles</option></select></label></div>
 <button class="btn" type="submit">Calculate required running pace</button><p class="error" id="rw-error" role="alert" hidden></p></form>
 <div class="run-walk-output" id="rw-output" aria-live="polite"><h3>Required running-interval pace</h3><p class="running-pace" id="rw-running-pace">6:46.2 / km</p><p id="rw-running-mile">10:53.6 / mile</p>
 <dl><div><dt>Time running</dt><dd id="rw-running-time">4:26:00</dd></div><div><dt>Time walking</dt><dd id="rw-walking-time">0:29:00</dd></div><div><dt>Distance running</dt><dd id="rw-running-distance">39.295 km</dd></div><div><dt>Distance walking</dt><dd id="rw-walking-distance">2.900 km</dd></div><div><dt>Total moving time</dt><dd id="rw-moving-time">4:55:00</dd></div><div><dt>Standing still</dt><dd id="rw-stop-time">0:05:00</dd></div></dl>
-<p id="rw-cycle-note">29 complete cycles plus a partial final interval, starting with a run. Stops pause the interval timer.</p><p id="rw-pace-note">This is the running-interval pace needed by the arithmetic. It is faster than the overall race average when slower walking or stops are included.</p></div>
+<p id="rw-cycle-note">29 complete cycles plus a partial final interval, starting with a run. Stops pause the interval timer.</p><p id="rw-pace-note">This is the running-interval pace needed by the arithmetic. It is faster than the overall race average when slower walking or stops are included.</p>
+<p id="rw-status"></p>
+<a class="btn" id="rw-band" hidden>Make my run-walk band</a></div>
 <noscript><p>The five-hour worked example and comparison table below work without JavaScript.</p></noscript><p><a href="/methodology/#run-walk">Read the interval and partial-final-cycle method.</a> The five-hour goal page keeps the same calculator beside its <a href="#calculator">goal-specific split tables</a>.</p></section>
-<section id="worked-example"><h2>What running pace do I need for a five-hour run-walk marathon?</h2>
+<section id="worked-example"><h2>Worked example: a five-hour run-walk marathon</h2>
 <p>Take a <strong>5:00:00</strong> target, alternating <strong>9 minutes running and 1 minute walking</strong>. Assume walking at <strong>10:00/km</strong> and allow <strong>5 minutes standing still</strong> across the race. Start with a run interval and pause the interval timer while stopped.</p>
 <ol><li><strong>Moving time:</strong> 300 − 5 = 295 minutes.</li><li><strong>Complete cycles:</strong> 29 cycles of 10 minutes take 290 minutes.</li><li><strong>Final interval:</strong> 5 minutes remain. All five are running, because each run interval lasts nine minutes.</li><li><strong>Walking:</strong> 29 minutes at 10:00/km covers 2.900 km.</li><li><strong>Running:</strong> 266 minutes remain to cover 42.195 − 2.900 = 39.295 km.</li></ol>
 <p class="guide-equation"><strong>266 minutes ÷ 39.295 km = 6:46.2/km while running.</strong></p>
 <p>The overall race average remains 7:06.6/km. The required running pace is about twenty seconds per kilometre faster than that average. It is a calculated requirement, not evidence that this pace or interval pattern is sustainable for you.</p>
 <p><a class="btn" href="#calculator">Open the run-walk calculator</a></p>
-<p class="guide-note">The calculator sits on the five-hour goal page. Change the finish time in its splits calculator above the run-walk section to explore another target.</p>
+<p class="guide-note">This example stays at five hours. Use the calculator above to make a band for your own target.</p>
 </section>
 
 <section id="comparison"><h2>How do walk breaks and stopped time change the pace?</h2>
@@ -46,7 +62,7 @@
 </section>
 
 <section id="checkpoints"><h2>Use pace bands as an elapsed-time reference</h2>
-<p>The <a href="/printable-pace-band/?h=5&amp;m=0&amp;s=0&amp;unit=km&amp;strategy=even">five-hour pace band</a> shows an even-average reference: 35:33 at 5 km and 2:30:00 at halfway. It does not print a run-walk interval timetable. A checkpoint reached just after a walk can differ slightly from one reached near the end of a run.</p>
+<p>The <a href="/printable-pace-band/?h=5&amp;m=0&amp;s=0&amp;unit=km&amp;strategy=even">five-hour even-pace example</a> shows an even-average reference: 35:33 at 5 km and 2:30:00 at halfway. It does not print a run-walk interval timetable. A checkpoint reached just after a walk can differ slightly from one reached near the end of a run.</p>
 <p>Judge progress across several official markers rather than speeding up after every walk to force the next watch kilometre. Compare elapsed time, which includes stops. The <a href="/blog/marathon-splits/">splits guide</a> explains the difference between segment and cumulative times; the <a href="/blog/gps-watch-pacing-mistakes-run-tangents/">GPS guide</a> covers distance discrepancies.</p>
 <p>Check the organiser's cutoffs and whether they use gun time, chip time or fixed station closure times. A finish-time calculation does not establish that every intermediate cutoff will be met.</p>
 </section>

@@ -29,3 +29,39 @@ assert.throws(()=>math.halfSplits(Infinity),RangeError);
 assert.throws(()=>math.trackTimes(0),RangeError);
 assert.throws(()=>math.pace(NaN),RangeError);
 console.log('Pace references: half checkpoints, both units, track arithmetic, rounding, day allocations and invalid boundaries passed.');
+
+const {schedule} = require('../../assets/run-walk.js');
+const base = {target: 14400, run: 540, walk: 60, walkingPace: 600};
+const four = schedule({...base, stops: [{km: 20, seconds: 300}]});
+// 23 walks of 100 m, 23 full runs and another five minutes of running.
+near(four.runningPace, 12720 / 39.895);
+assert.equal(math.pace(four.runningPace, 1), '5:18.8');
+assert.equal(four.rows.length, 44);
+assert.deepEqual(four.rows.at(-1), {km: 42.195, arrival: 14400, departure: 14400});
+near(four.rows[0].arrival, four.runningPace);
+near(four.rows[19].departure - four.rows[19].arrival, 300);
+const nonstop = schedule(base);
+near(nonstop.runningPace, 12960 / 39.795);
+assert.ok(nonstop.rows.every(row => row.arrival === row.departure));
+assert.equal(nonstop.rows.at(-1).arrival, base.target);
+assert.equal(schedule({...base, target: 14370}).walkingTime, 23 * 60 + 30);
+
+// At 5:00/km each cycle covers 1.8 km running and 0.1 km walking.
+// Pause midway through both phases, including two stops at one checkpoint.
+const stops = Object.freeze([{km: 1.85, seconds: 90}, {km: 1, seconds: 30}, {km: 1, seconds: 10}]);
+const checkpoints = Object.freeze([42.195, 2, 1.9, 1.8, 1, 1, 0]);
+const example = { ...base, target: 22 * 600 + 0.395 * 300 + 130, stops, checkpoints };
+const split = schedule(example);
+near(split.runningPace, 300);
+assert.deepEqual(split.rows.map(row => row.km), [0, 1, 1.8, 1.85, 1.9, 2, 42.195]);
+split.rows.forEach(({arrival, departure}, i) => {
+  near(arrival, [0, 300, 580, 610, 730, 760, example.target][i]);
+  near(departure, [0, 340, 580, 700, 730, 760, example.target][i]);
+});
+assert.deepEqual(schedule(example), split);
+for (const bad of [{target: 0}, {walkingPace: 1}, {walk: -1}, {run: 0}, {target: Infinity},
+  {checkpoints: [43]}, {stops: [{km: 1, seconds: 14400}]}, {stops: [{km: 42.195, seconds: 1}]},
+  {stops: [{km: 0, seconds: 1}]}, {stops: [{km: 5, seconds: -1}]}, {stops: [null]}]) {
+  assert.equal(schedule({...base, ...bad}), null);
+}
+console.log('Run/walk: stops, partial cycles, arrival, departure, rounding and exact finish passed.');
