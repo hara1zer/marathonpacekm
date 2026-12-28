@@ -44,7 +44,7 @@ GUIDES = [
         h1='Half-marathon pace chart: kilometre and mile splits',
         description='Find half-marathon pace in km and miles, compare 1:15–3:30 finish times, calculate custom 5 km checkpoints and print a chart or personalised pace band.',
         tables={'HALF_FULL_TABLE':half_table()}),
-    dict(slug='400m-pace-chart', modified='2026-11-10', title='400m Pace Chart & Track Split Calculator: 200–1600m',
+    dict(slug='400m-pace-chart', modified='2026-12-28', title='400m Pace Chart & Track Split Calculator: 200–1600m',
         h1='400 m pace chart and track split calculator',
         description='Convert min/km, min/mile or a 400 m lap into 200, 400, 800, 1000 and 1600 m times. Print the track pace chart and count the full session.',
         tables={'TRACK_TABLE':track_table()}),
@@ -56,10 +56,11 @@ GUIDES = [
         description='Choose easy-run pace using conversation, effort, conditions and your usual heart-rate pattern. Compare easy and long runs with practical decision examples.'),
 ]
 for guide in GUIDES:
+    version = '20261228' if guide['slug'] == '400m-pace-chart' else '20261104a'
     guide.update(collection='pace-guides', published='2026-11-04',
-        extra_css=['/assets/pace-guides.css?v=20261104a'],
-        tool_script='/assets/pace-math.js?v=20261104a',
-        extra_scripts=['/assets/pace-guides.js?v=20261104a'])
+        extra_css=[f'/assets/pace-guides.css?v={version}'],
+        tool_script=f'/assets/pace-math.js?v={version}',
+        extra_scripts=[f'/assets/pace-guides.js?v={version}'])
 
 if __name__ == '__main__':
     for guide in GUIDES:
