@@ -17,6 +17,18 @@ assert.equal(math.pace(7200/math.HALF*math.MILE,1),'9:09.2');
 assert.deepEqual(math.trackTimes(300).map(x=>x.seconds),[60,120,240,300,480]);
 near(110/.4,275);assert.equal(math.pace(275),'4:35');assert.equal(math.pace(275*math.MILE,1),'7:22.6');
 assert.notEqual(math.trackTimes(300).at(-1).seconds,300*math.MILE);
+const set=math.trackSession(300,400,6,60);
+assert.deepEqual(set,{laps:1,lapSeconds:120,remainder:0,partialSeconds:0,repSeconds:120,
+  fastMetres:2400,fastSeconds:720,breaks:5,recoverySeconds:300,totalSeconds:1020});
+const partial=math.trackSession(275,1000,3,45);
+assert.deepEqual([partial.laps,partial.lapSeconds,partial.remainder,partial.partialSeconds,partial.totalSeconds],[2,110,200,55,915]);
+assert.equal(math.trackSession(300,200,1,90).totalSeconds,60);
+assert.equal(math.trackSession(300,800,2,0).totalSeconds,480);
+near(math.trackSession(480/1.609344,400,6,60).totalSeconds,1015.8196134574086);
+for (const args of [[0,400,6,60],[300,0,6,60],[300,200.1,6,60],[300,400,0,60],[300,400,2.5,60],
+                    [300,400,6,-1],[300,400,6,NaN],[300,10001,6,0],[300,400,1000,0],[300,400,6,3601]]) {
+  assert.throws(()=>math.trackSession(...args),RangeError);
+}
 const plan=math.taperSchedule(40,50,[0,3,0,2,0,1]);
 assert.deepEqual(plan,{total:20,days:[0,10,0,6.7,0,3.3]});
 for(const weights of [[1,1,1,1,1,1],[0,0,0,0,0,1],[1,2,3,4,5,6]]){

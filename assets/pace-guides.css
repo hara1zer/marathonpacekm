@@ -13,6 +13,8 @@
 .practical-guide .run-walk-output dt { font-size: .88rem; }
 .practical-guide .run-walk-output dd { margin: 4px 0 0; font-weight: 650; }
 .practical-guide .running-pace { font-size: 1.8rem; font-weight: 750; }
+#track-fast-miles { display: block; font-size: .85rem; font-weight: 500; }
+#track-session .guide-metrics dd { overflow-wrap: anywhere; }
 .pace-chart-table { font-variant-numeric: tabular-nums; }
 .pace-reference .table-scroll { max-width: 100%; overflow: auto; }
 .practical-guide .taper-days { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
@@ -20,6 +22,10 @@
 .practical-guide .taper-days input { width: 100%; }
 .pace-print-note { font-size: .88rem; color: #496258; }
 @media (max-width: 560px) {
+  #track-session .guide-metrics { gap: 8px; }
+  #track-session .guide-metrics div { padding: 10px; }
+  #track-session .guide-metrics dd { font-size: 1.05rem; }
+  #track-pace-form .guide-fields { gap: 10px; }
   .pace-reference { padding: 18px; }
   .pace-reference .guide-fields,.practical-guide .run-walk-fields { grid-template-columns: minmax(0,1fr); }
   .practical-guide .taper-days { grid-template-columns: repeat(2,minmax(0,1fr)); }

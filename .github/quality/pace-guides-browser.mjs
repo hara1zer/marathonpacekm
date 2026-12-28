@@ -47,6 +47,38 @@ await test('Track conversion works in both pace units and backwards from a lap',
   await page.selectOption('#track-mode','mile');await page.fill('#track-value','8:00');assert.match(await text('track-summary'),/1:59.3 per 400 m/);
   await page.fill('#track-value','5:99');assert.equal(await page.locator('#track-result').isVisible(),false);
 });
+await test('Track repeats include only intervening rests and clear invalid results',async()=>{
+  await go(track);
+  const print=page.locator('[data-pace-print="#calculator"]');
+  await page.selectOption('#track-plan','repeats');
+  assert.equal(await text('track-rep-time'),'2:00');
+  assert.equal(await text('track-fast-distance'),'2.4 km');
+  assert.equal(await text('track-fast-time'),'12:00');
+  assert.equal(await text('track-total'),'17:00');
+  assert.match(await text('track-rest'),/5 × 1:00 = 5:00/);
+  await page.selectOption('#track-mode','mile');
+  assert.equal(await text('track-total'),'17:00');
+  await page.fill('#track-value','8:00');
+  assert.equal(await text('track-total'),'16:55.8');
+  assert.equal(await text('track-fast-miles'),'1.491 mi');
+  await page.selectOption('#track-mode','lap');await page.fill('#track-value','1:50');
+  await page.fill('#track-distance','1000');await page.fill('#track-count','3');await page.fill('#track-recovery','45');
+  assert.equal(await text('track-laps'),'2 × 400 m in 1:50 each, then 200 m in 0:55');
+  assert.equal(await text('track-total'),'15:15');
+  await page.fill('#track-count','1');await page.fill('#track-distance','200');
+  assert.equal(await text('track-laps'),'200 m in 0:55');assert.equal(await text('track-total'),'0:55');
+  await page.fill('#track-count','2');await page.fill('#track-recovery','0');
+  assert.equal(await text('track-total'),'1:50');
+  for(const [id,bad] of [['value','2:60'],['distance',''],['recovery','-1'],['count','1.5'],['count','0']]){
+    const field=page.locator('#track-'+id),original=await field.inputValue();
+    await field.fill(bad);await page.locator('#track-submit').press('Enter');
+    assert.equal(await field.getAttribute('aria-invalid'),'true');
+    assert.ok(await print.isDisabled());assert.ok(await page.locator('#track-result').isHidden());
+    await field.fill(original);
+  }
+  await page.fill('#track-count','0');await page.selectOption('#track-plan','splits');
+  assert.ok(await page.locator('#track-splits').isVisible());assert.ok(await print.isEnabled());
+});
 await test('Taper day totals add up; miles, race-day distance and zero shares remain distinct',async()=>{
   await go(taper);assert.match(await text('ht-summary'),/^20.0 km/);assert.match(await text('ht-days'),/6.7 km/);assert.match(await text('ht-total'),/41.1 km/);
   await page.selectOption('#ht-unit','miles');await page.fill('#ht-warmup','1');assert.match(await text('ht-total'),/13.1094 miles race = 34.1 miles/);
@@ -166,11 +198,22 @@ await test('Reference events retain consent gating and send no entered values',a
   assert.ok(events.some(x=>x[0]==='pace_reference_print'));
   for(const [,params] of events){assert.deepEqual(Object.keys(params),['page_location']);assert.equal(params.page_location,base+half);}
 });
+await test('Repeat mode counts explicit valid actions once and excludes inputs',async()=>{
+  await go(track+'?private=example');await page.evaluate(()=>{window.print=()=>{};});
+  await page.selectOption('#track-plan','repeats');await page.fill('#track-count','0');
+  await page.locator('#track-submit').press('Enter');await page.fill('#track-count','6');
+  const events=()=>page.evaluate(()=>(window.dataLayer||[]).filter(x=>x[0]==='event').map(x=>[x[1],x[2]]));
+  assert.deepEqual(await events(),[]);
+  await page.locator('#track-submit').press('Enter');
+  await page.locator('[data-pace-print="#calculator"]').click();
+  assert.deepEqual(await events(),['pace_calculator_calculate','pace_reference_print'].map(name=>[name,{page_location:base+track}]));
+});
 await test('New references work at phone/tablet widths and retain accessible controls',async()=>{
   const axe=fs.readFileSync(path.join(process.env.AXE_MODULE||require.resolve('axe-core/package.json').replace(/package.json$/,''),'axe.min.js'),'utf8');
   for(const route of [half,track,taper,easy]){
     for(const width of [320,390,768,1280]){
       await page.setViewportSize({width,height:900});await go(route);
+      if(route===track)await page.selectOption('#track-plan','repeats');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true,route+' '+width);
     }
     await page.addScriptTag({content:axe});
@@ -189,8 +232,9 @@ await test('Static fallbacks retain charts and hide unavailable forms',async()=>
 });
 await test('Actual PDFs retain the selected chart or record without clipping',async()=>{
   await page.setViewportSize({width:1280,height:900});
-  for(const [route,target,name] of [[half,'#chart','half-chart'],[track,'#chart','track-chart'],[taper,'#planner','half-taper'],[easy,'#record','easy-record']]){
+  for(const [route,target,name] of [[half,'#chart','half-chart'],[track,'#chart','track-chart'],[track,'#calculator','track-session'],[taper,'#planner','half-taper'],[easy,'#record','easy-record']]){
     await go(route);await page.evaluate(()=>{window.print=()=>{};});
+    if(name==='track-session')await page.selectOption('#track-plan','repeats');
     await page.locator('[data-pace-print="'+target+'"]').click();
     assert.equal(await page.locator(target).evaluate(e=>e.classList.contains('print-target')),true);
     await page.pdf({path:path.join(output,'reference-'+name+'.pdf'),format:'A4',printBackground:true,margin:{top:'10mm',bottom:'10mm',left:'10mm',right:'10mm'}});

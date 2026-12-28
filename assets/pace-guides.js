@@ -67,20 +67,63 @@
       action('open_pace_band');
     });
   }
-  let trackPace = 300;
+  function showSession(pace, metres, count, recovery) {
+    const plan = math.trackSession(pace, metres, count, recovery);
+    const time = seconds => seconds >= 3600 ? math.clock(seconds) : math.pace(seconds, 1).replace(/\.0$/, '');
+    const parts = [];
+    if (plan.laps) parts.push(plan.laps === 1 ? `400 m in ${time(plan.lapSeconds)}` :
+      `${plan.laps} × 400 m in ${time(plan.lapSeconds)} each`);
+    if (plan.remainder) parts.push(`${plan.remainder} m in ${time(plan.partialSeconds)}`);
+    $('track-set').textContent = `${count} × ${metres.toLocaleString('en-AU')} m`;
+    $('track-laps').textContent = parts.join(', then ');
+    $('track-rep-time').textContent = time(plan.repSeconds);
+    const km = plan.fastMetres / 1000;
+    $('track-fast-distance').textContent = km + ' km';
+    $('track-fast-miles').textContent = $('track-mode').value === 'mile' ? (km / math.MILE).toFixed(3) + ' mi' : '';
+    $('track-fast-time').textContent = time(plan.fastSeconds);
+    $('track-total').textContent = time(plan.totalSeconds);
+    $('track-rest').textContent = plan.recoverySeconds
+      ? `Recovery · ${plan.breaks} × ${time(recovery)} = ${time(plan.recoverySeconds)} between reps.`
+      : 'No recovery time between reps.';
+  }
   if ($('track-pace-form')) {
+    const value = $('track-value'), print = document.querySelector('[data-pace-print="#calculator"]');
+    const fields = [$('track-distance'), $('track-count'), $('track-recovery')].filter(Boolean);
+    const factor = () => ({lap: 0.4, mile: math.MILE, km: 1})[$('track-mode').value];
+    let trackPace = 300, converted = null;
     $('track-mode').addEventListener('input', () => {
-      const mode = $('track-mode').value;
-      $('track-value-label').textContent = mode === 'lap' ? '400 m time (m:ss)' : 'Pace (m:ss)';
-      $('track-value').value = math.pace(trackPace * (mode === 'lap' ? .4 : mode === 'mile' ? math.MILE : 1),1);
+      $('track-value-label').textContent = $('track-mode').value === 'lap' ? '400 m time (m:ss)' : 'Pace (m:ss)';
+      // Preserve the underlying speed when switching units despite the rounded display.
+      if (math.parsePace(value.value) != null) value.value = converted = math.pace(trackPace * factor(), 1);
     });
+    value.addEventListener('input', () => { converted = null; });
     enhance('track-pace-form', () => {
-      const input = math.parsePace($('track-value').value), mode = $('track-mode').value;
-      if (input == null) { state('track','Enter a positive minutes:seconds value, with seconds below 60.'); return false; }
-      trackPace = input / (mode === 'lap' ? .4 : mode === 'mile' ? math.MILE : 1);
-      state('track');
+      const repeats = $('track-plan')?.value === 'repeats';
+      for (const field of fields) {
+        field.disabled = !repeats;
+        field.closest('label').hidden = !repeats;
+      }
+      if ($('track-submit')) $('track-submit').textContent = repeats ? 'Calculate session' : 'Calculate track splits';
+      print.textContent = repeats ? 'Print my repeat session / save PDF' : 'Print my calculated track splits';
+      const input = math.parsePace(value.value);
+      let error;
+      value.setCustomValidity(input == null ? 'Enter a positive minutes:seconds value, with seconds below 60.' : '');
+      if (input == null) error = value.validationMessage;
+      else {
+        if (value.value !== converted) trackPace = input / factor();
+        const invalid = repeats && fields.find(field => !field.validity.valid);
+        if (invalid) error = `Enter ${invalid.labels[0].textContent.trim().toLowerCase()} as a whole number from ${invalid.min} to ${invalid.max}.`;
+      }
+      state('track', error);
+      print.disabled = Boolean(error);
+      if (error) return false;
       $('track-summary').textContent = `${math.pace(trackPace,1)}/km · ${math.pace(trackPace * math.MILE,1)}/mile · ${math.pace(trackPace * .4,1)} per 400 m`;
-      rows($('track-times'), math.trackTimes(trackPace).map(({metres,seconds}) => [metres.toLocaleString('en-AU') + ' m', math.pace(seconds,1)]));
+      if ($('track-session')) {
+        $('track-session').hidden = !repeats;
+        $('track-splits').hidden = repeats;
+      }
+      if (repeats) showSession(trackPace, ...fields.map(field => field.valueAsNumber));
+      else rows($('track-times'), math.trackTimes(trackPace).map(({metres,seconds}) => [metres.toLocaleString('en-AU') + ' m', math.pace(seconds,1)]));
       return true;
     });
   }
