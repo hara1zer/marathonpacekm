@@ -13,14 +13,14 @@
     },
     {
       "url": "/",
-      "title": "Marathon Pace Chart per KM: Finish Times & Splits",
-      "h1": "Marathon pace chart (KM) & calculator",
+      "title": "Marathon Pace Chart (KM) | Splits & Printable Pace Bands",
+      "h1": "Marathon pace chart (km) & splits",
       "canonical": [
         "https://marathonpacekm.com/"
       ],
       "navVariants": 1,
       "description": [
-        "Compare marathon finish times with a pace chart per km and mile. Check cumulative splits, calculate your goal pace and print a free race pace band."
+        "Compare pace per km and mile for marathon finish times from 2:30 to 6:00 in 5-minute steps. Enter your goal to see every split and print a free pace band."
       ],
       "robots": [
         "index, follow, max-image-preview:large"

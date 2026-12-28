@@ -49,7 +49,7 @@ assert '3:59:59' in section(SUB_FOUR, "goal-fit")
 assert clock(Fraction(14399, 2)) == "2:00:00"  # exact halfway of 3:59:59
 for page in [FOUR, SUB_FOUR]:
     assert page.index('id="key-splits"') < page.index('id="experience-note"')
-assert '<title>Marathon Pace Chart per KM: Finish Times &amp; Splits</title>' in HOME
+assert '<title>Marathon Pace Chart (KM) | Splits &amp; Printable Pace Bands</title>' in HOME
 assert '<a class="tool-card" href="/marathon-fueling-calculator/"><h3>Marathon fueling calculator</h3>' in HOME
 
 print("SEO goal checks: all 42 exact kilometre splits, finish, key markers, rounding boundary and page intent passed.")
