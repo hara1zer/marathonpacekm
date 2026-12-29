@@ -119,6 +119,9 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5455873308344668" crossorigin="anonymous"></script>
 <script defer src="/assets/site-telemetry.js?v=20261104-reference"></script>
 <script defer src="/assets/navigation.js?v=20261110-editorial"></script>
+<link rel="stylesheet" href="/assets/pace-guides.css?v=20261229">
+<script defer src="/assets/pace-math.js?v=20261229"></script>
+<script defer src="/assets/pace-guides.js?v=20261229"></script>
 </head>
 <body class="mpkm-legacy mpkm-reading">
 <a class="skip-link" href="#content">Skip to content</a>
@@ -126,7 +129,46 @@
 <nav class="mpkm-breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/blog/#training">Training</a></li><li><a href="/norwegian-singles/">Norwegian Singles</a></li><li><span aria-current="page">Norwegian Singles workouts</span></li></ol></nav>
 <main class="wrap" id="content">
 <article class="post"><header class="post-header"><p class="eyebrow">Training methods</p><h1>Norwegian Singles workouts</h1><p class="lede">Compare sessions by actual dose. These illustrations explain the arithmetic and the decisions to record; they do not assign workouts from a goal race time.</p></header>
-<p class="byline">Published by <a href="/about/#author" rel="author">Davin Pinto</a> · Reviewed <time datetime="2026-10-01">1 October 2026</time></p><nav class="card" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#what-makes-it-norwegian-singles">Describe the full workout</a></li><li><a href="#how-hard-should-it-feel">Use a starting estimate and check the repetitions</a></li><li><a href="#beginner-workouts">Shorter session examples</a></li><li><a href="#fivek-tenk-workouts">Shorter repetitions: avoid changing duration and speed together</a></li><li><a href="#half-marathon-workouts">Longer repetitions: the same minutes can feel different</a></li><li><a href="#marathon-workouts">Keep race-specific work as a separate category</a></li><li><a href="#treadmill-workouts">Treadmill versions: record the units and setup</a></li><li><a href="#how-to-progress">Use a repeatable comparison</a></li><li><a href="#common-mistakes">Log the whole session</a></li><li><a href="#faq">Workout arithmetic FAQ</a></li></ul></nav><section class="card" id="what-makes-it-norwegian-singles"><h2>Describe the full workout</h2><p>Record repetition length, pace, recovery and how you felt afterwards. See the <a href="/norwegian-singles/">overview</a> for what “singles” means.</p></section>
+<p class="byline">Published by <a href="/about/#author" rel="author">Davin Pinto</a> · Reviewed <time datetime="2026-10-01">1 October 2026</time></p>
+<section class="pace-reference" id="workout-builder" aria-labelledby="workout-heading">
+  <h2 id="workout-heading" tabindex="-1">Build a workout card</h2>
+  <p>Enter your own pace or choose a target from the <a href="/sub-threshold-pace-calculator/#calculator">sub-threshold calculator</a>. Its targets are estimates based on fixed adjustments to race pace.</p>
+  <form id="singles-form" hidden novalidate>
+    <div class="guide-actions" role="group" aria-label="Set reps and minutes">
+      <button type="button" class="button-secondary" data-minutes="5">3 × 5 min</button>
+      <button type="button" class="button-secondary" data-minutes="7">3 × 7 min</button>
+    </div>
+    <div class="guide-fields">
+      <label>Pace per km (m:ss)<input id="singles-pace" type="text" value="5:00" required></label>
+      <label>Repetitions<input id="singles-count" type="number" inputmode="numeric" min="1" max="99" value="3" required></label>
+      <label>Minutes per rep<input id="singles-duration" type="number" inputmode="decimal" min="0.5" max="60" step="0.5" value="5" required></label>
+      <label>Recovery (seconds)<input id="singles-rest" type="number" inputmode="numeric" min="0" max="3600" value="60" required></label>
+    </div>
+    <button type="submit">Calculate workout</button>
+    <p class="guide-error" id="singles-error" role="alert" hidden></p>
+  </form>
+  <div id="singles-result" aria-live="polite" aria-atomic="true">
+    <div class="singles-title">
+      <strong>Norwegian Singles</strong>
+      <h3 id="singles-set">3 × 5 min at 5:00/km</h3>
+      <span id="singles-source">Example pace · Choose your own before training.</span>
+    </div>
+    <dl>
+      <div><dt>Work time</dt><dd id="singles-work">15:00</dd></div>
+      <div><dt>Total with recovery</dt><dd id="singles-total">17:00</dd></div>
+      <div><dt>Between reps</dt><dd id="singles-breaks">2 × 1:00</dd></div>
+      <div><dt>400 m split</dt><dd id="singles-lap">2:00</dd></div>
+    </dl>
+    <p><strong>Each rep</strong> · <span id="singles-distance">About 1,000 m, or 2 laps + 200 m.</span></p>
+    <p class="pace-print-note">On a measured 400 m track, stop each rep by time. The total excludes warm-up, cool-down and any rest after the last rep.</p>
+  </div>
+  <div class="guide-actions">
+    <button type="button" data-pace-print="#workout-builder" hidden>Print card / save PDF</button>
+    <a href="/blog/400m-pace-chart/#calculator">Track split calculator</a>
+  </div>
+  <noscript><p>This card shows an example. Enable JavaScript to change the session.</p></noscript>
+</section>
+<nav class="card" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#what-makes-it-norwegian-singles">Describe the full workout</a></li><li><a href="#how-hard-should-it-feel">Use a starting estimate and check the repetitions</a></li><li><a href="#beginner-workouts">Shorter session examples</a></li><li><a href="#fivek-tenk-workouts">Shorter repetitions: avoid changing duration and speed together</a></li><li><a href="#half-marathon-workouts">Longer repetitions: the same minutes can feel different</a></li><li><a href="#marathon-workouts">Keep race-specific work as a separate category</a></li><li><a href="#treadmill-workouts">Treadmill versions: record the units and setup</a></li><li><a href="#how-to-progress">Use a repeatable comparison</a></li><li><a href="#common-mistakes">Log the whole session</a></li><li><a href="#faq">Workout arithmetic FAQ</a></li></ul></nav><section class="card" id="what-makes-it-norwegian-singles"><h2>Describe the full workout</h2><p>Record repetition length, pace, recovery and how you felt afterwards. See the <a href="/norwegian-singles/">overview</a> for what “singles” means.</p></section>
 <section class="card" id="how-hard-should-it-feel"><h2>Use a starting estimate and check the repetitions</h2><p>The <a href="/sub-threshold-pace-calculator/#methodology">calculator’s stated offsets</a> are heuristics. They do not measure threshold. Compare early and late repetitions without sprinting to preserve the average; reduce pace, reduce the work or stop when control has gone. Record the response of your next easy run too.</p></section>
 <section class="card" id="beginner-workouts"><h2>Shorter session examples</h2><p class="table-hint">Swipe horizontally to view all columns.</p><div class="table-scroll table-wide" tabindex="0" role="region" aria-label="Illustrations for comparison; not a beginner prescription"><table><caption>Illustrations for comparison; not a beginner prescription</caption><thead><tr><th scope="col">Session</th><th scope="col">Work</th><th scope="col">Between-rep recovery</th><th scope="col">Time including 10 min warm-up and 10 min cooldown</th></tr></thead><tbody><tr><th scope="row">4 × 3 min</th><td>12 min</td><td>3 × 1 min</td><td>35 min</td></tr><tr><th scope="row">4 × 4 min</th><td>16 min</td><td>3 × 1 min</td><td>39 min</td></tr></tbody></table></div><p>Even these shorter examples add a demanding session to the week. Someone new to running can keep building easy-running consistency instead. The ten-minute warm-up and cooldown are arithmetic assumptions here, not universal requirements.</p></section>
 <section class="card" id="fivek-tenk-workouts"><h2>Shorter repetitions: avoid changing duration and speed together</h2><p>Six repetitions of four minutes give 24 minutes of work. With five one-minute recoveries and ten minutes each to warm up and cool down, the session takes 49 minutes. If each repetition becomes five minutes, work rises to 30 minutes, a 25% increase before any pace change. A short repetition does not justify turning it into 5K race effort.</p></section>
