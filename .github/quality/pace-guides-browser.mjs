@@ -208,9 +208,46 @@ await test('Repeat mode counts explicit valid actions once and excludes inputs',
   await page.locator('[data-pace-print="#calculator"]').click();
   assert.deepEqual(await events(),['pace_calculator_calculate','pace_reference_print'].map(name=>[name,{page_location:base+track}]));
 });
+const singles='/norwegian-singles-workouts/';
+await test('Choose a displayed estimate, edit a timed session and print without sending inputs',async()=>{
+  await go('/sub-threshold-pace-calculator/');
+  const calculate=page.locator('#threshold-calculator button[type="submit"]');
+  await calculate.click();
+  assert.equal(await text('pace-range'),'4:42 to 4:50');
+  for(const target of ['conservative','moderate','advanced']){
+    const link=new URL(await page.locator('[data-target="'+target+'"]').evaluate(a=>a.href));
+    assert.equal(link.search,'');
+    assert.equal(link.hash,'#workout-builder?'+new URLSearchParams({target,pace:await text('pace-'+target)}));
+  }
+  await page.fill('#minutes','46');assert.ok(await page.locator('#workout-options').isHidden());
+  await page.fill('#minutes','45');await calculate.click();
+  await page.locator('[data-target="moderate"]').press('Enter');
+  await page.waitForURL(base+singles+'#workout-builder*');
+  await page.evaluate(()=>{window.print=()=>{};});
+  const print=page.locator('[data-pace-print="#workout-builder"]'),submit=page.locator('#singles-form [type=submit]');
+  const events=()=>page.evaluate(()=>(window.dataLayer||[]).filter(x=>x[0]==='event').map(x=>[x[1],x[2]]));
+  assert.equal(await text('singles-set'),'3 × 5 min at 4:46/km');
+  assert.match(await text('singles-source'),/Moderate/);
+  assert.equal(await text('singles-lap'),'1:54.4');
+  assert.match(await text('singles-distance'),/2 laps \+ 249 m/);
+  await page.fill('#singles-pace','5:60');await submit.click();
+  assert.ok(await print.isDisabled());assert.ok(await page.locator('#singles-result').isHidden());
+  await page.fill('#singles-pace','5:00');await page.fill('#singles-count','4');
+  await page.fill('#singles-duration','2.5');await page.fill('#singles-rest','45');
+  assert.equal(await text('singles-total'),'12:15');
+  await page.locator('[data-minutes="7"]').press('Enter');
+  assert.equal(await text('singles-set'),'3 × 7 min at 5:00/km');assert.equal(await text('singles-total'),'22:30');
+  await page.fill('#singles-rest','60');assert.equal(await text('singles-total'),'23:00');
+  await page.locator('[data-minutes="5"]').press('Enter');
+  assert.equal(await text('singles-source'),'Pace entered by you');
+  assert.equal(await text('singles-work'),'15:00');assert.equal(await text('singles-total'),'17:00');
+  assert.deepEqual(await events(),[]);
+  await submit.click();await print.click();
+  assert.deepEqual(await events(),['pace_calculator_calculate','pace_reference_print'].map(name=>[name,{page_location:base+singles}]));
+});
 await test('New references work at phone/tablet widths and retain accessible controls',async()=>{
   const axe=fs.readFileSync(path.join(process.env.AXE_MODULE||require.resolve('axe-core/package.json').replace(/package.json$/,''),'axe.min.js'),'utf8');
-  for(const route of [half,track,taper,easy]){
+  for(const route of [half,track,taper,easy,singles]){
     for(const width of [320,390,768,1280]){
       await page.setViewportSize({width,height:900});await go(route);
       if(route===track)await page.selectOption('#track-plan','repeats');
@@ -228,11 +265,13 @@ await test('Static fallbacks retain charts and hide unavailable forms',async()=>
   for(const [route,count] of [[half,28],[track,21]]){
     await p.goto(base+route);assert.equal(await p.locator('#chart tbody tr').count(),count);assert.equal(await p.locator('form').isVisible(),false);
   }
+  await p.goto(base+singles);assert.ok(await p.locator('#singles-form').isHidden());
+  assert.equal(await p.locator('#singles-total').innerText(),'17:00');
   await nojs.close();
 });
 await test('Actual PDFs retain the selected chart or record without clipping',async()=>{
   await page.setViewportSize({width:1280,height:900});
-  for(const [route,target,name] of [[half,'#chart','half-chart'],[track,'#chart','track-chart'],[track,'#calculator','track-session'],[taper,'#planner','half-taper'],[easy,'#record','easy-record']]){
+  for(const [route,target,name] of [[half,'#chart','half-chart'],[track,'#chart','track-chart'],[track,'#calculator','track-session'],[taper,'#planner','half-taper'],[easy,'#record','easy-record'],[singles,'#workout-builder','singles']]){
     await go(route);await page.evaluate(()=>{window.print=()=>{};});
     if(name==='track-session')await page.selectOption('#track-plan','repeats');
     await page.locator('[data-pace-print="'+target+'"]').click();

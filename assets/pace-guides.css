@@ -40,3 +40,38 @@
   .pace-chart-table thead { display: table-header-group; }
   .pace-print-note { color: #000; }
 }
+
+/* Keep the timed workout together for a phone screenshot or a single printed card. */
+#workout-builder { scroll-margin-top: 16px; }
+#workout-builder .guide-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 16px; }
+#workout-builder label { font-size: .9rem; }
+#workout-builder input { font-size: 1rem; }
+#singles-result {
+  margin-top: 20px;
+  border: 1px solid #aac4b5;
+  border-radius: 14px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  break-inside: avoid;
+}
+#singles-result .singles-title { padding: 16px 20px; color: #fff; background: #103c31; font-size: .875rem; }
+#singles-result .singles-title strong { color: #dbf397; }
+#singles-result h3 { color: inherit; font-size: 1.45rem; margin: 4px 0; }
+#singles-result dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 16px 20px; margin: 0; background: #edf3e7; }
+#singles-result dt { color: #3c564b; font-size: .875rem; }
+#singles-result dd { margin: 0; font-weight: 700; font-size: 1.25rem; }
+#singles-result p { margin: 12px 20px; line-height: 1.45; }
+@media (max-width: 440px) {
+  #workout-builder { padding: 14px; }
+  #workout-builder .guide-fields { gap: 8px; }
+  #workout-builder label { display: flex; flex-direction: column; justify-content: space-between; }
+  #singles-result .singles-title, #singles-result dl { padding: 12px; }
+  #singles-result p { margin: 10px 12px; }
+  #singles-result dd { font-size: 1.05rem; }
+}
+@media print {
+  body.print-reference:has(#workout-builder.print-target) > :not(main),
+  body.print-reference:has(#workout-builder.print-target) article > :not(#workout-builder),
+  .print-reference #workout-builder > :not(#singles-result) { display: none !important; }
+  #singles-result .singles-title, #singles-result .singles-title strong { background: white; color: black; }
+}

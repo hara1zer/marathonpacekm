@@ -41,6 +41,25 @@
     if (!positive(secondsPerKm)) throw new RangeError('Invalid pace');
     return [200, 400, 800, 1000, 1600].map(metres => ({metres, seconds: secondsPerKm * metres / 1000}));
   }
+  function repeatTotals(fastSeconds, count, recovery) {
+    const breaks = count - 1, recoverySeconds = breaks * recovery;
+    return {breaks, recoverySeconds, totalSeconds: fastSeconds + recoverySeconds};
+  }
+  function timedSession(secondsPerKm, count, minutes, recovery) {
+    if (!positive(secondsPerKm) || !Number.isInteger(count) || count < 1 || count > 99 ||
+        !Number.isInteger(minutes * 2) || !positive(minutes) || minutes > 60 ||
+        !Number.isInteger(recovery) || recovery < 0 || recovery > 3600) {
+      throw new RangeError('Invalid timed session');
+    }
+    // Round only the track estimate. The work clock is set by the runner.
+    const fastSeconds = minutes * 60 * count;
+    const metres = Math.round(minutes * 60000 / secondsPerKm);
+    return {
+      fastSeconds, ...repeatTotals(fastSeconds, count, recovery),
+      metres, laps: Math.floor(metres / 400), remainder: metres % 400,
+      lapSeconds: secondsPerKm * 0.4
+    };
+  }
   function trackSession(secondsPerKm, metres, count, recovery) {
     if (!positive(secondsPerKm) || !Number.isInteger(metres) || metres < 1 || metres > 10000 ||
         !Number.isInteger(count) || count < 1 || count > 999 ||
@@ -50,11 +69,10 @@
     // Compute the session from the measured distance, never from rounded lap displays.
     const fastMetres = metres * count, fastSeconds = fastMetres * secondsPerKm / 1000;
     const laps = Math.floor(metres / 400), remainder = metres % 400;
-    const breaks = count - 1, recoverySeconds = breaks * recovery;
     return {
       laps, lapSeconds: secondsPerKm * 0.4, remainder, partialSeconds: remainder * secondsPerKm / 1000,
       repSeconds: metres * secondsPerKm / 1000, fastMetres, fastSeconds,
-      breaks, recoverySeconds, totalSeconds: fastSeconds + recoverySeconds
+      ...repeatTotals(fastSeconds, count, recovery)
     };
   }
   function taperSchedule(baseline, percentage, weights) {
@@ -73,5 +91,5 @@
     for (let n = tenths - days.reduce((a, b) => a + b, 0), i = 0; i < n; i++) days[order[i].i]++;
     return {total:tenths / 10, days:days.map(d => d / 10)};
   }
-  return Object.freeze({MILE, HALF, parsePace, parseFinish, clock, pace, halfSplits, trackTimes, trackSession, taperSchedule});
+  return Object.freeze({MILE, HALF, parsePace, parseFinish, clock, pace, halfSplits, trackTimes, trackSession, timedSession, taperSchedule});
 });

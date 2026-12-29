@@ -29,6 +29,19 @@ for (const args of [[0,400,6,60],[300,0,6,60],[300,200.1,6,60],[300,400,0,60],[3
                     [300,400,6,-1],[300,400,6,NaN],[300,10001,6,0],[300,400,1000,0],[300,400,6,3601]]) {
   assert.throws(()=>math.trackSession(...args),RangeError);
 }
+assert.deepEqual(math.timedSession(300,3,5,60),{fastSeconds:900,breaks:2,recoverySeconds:120,totalSeconds:1020,
+  metres:1000,laps:2,remainder:200,lapSeconds:120});
+const seven=math.timedSession(300,3,7,60);
+assert.deepEqual([seven.fastSeconds,seven.totalSeconds,seven.metres,seven.laps,seven.remainder],[1260,1380,1400,3,200]);
+assert.equal(math.timedSession(300,1,0.5,90).totalSeconds,30);
+assert.equal(math.timedSession(300,4,2.5,0).totalSeconds,600);
+const estimated=math.timedSession(286,3,5,60);
+assert.equal(estimated.metres,1049);
+near(estimated.lapSeconds,114.4);
+for(const args of [[0,3,5,60],[300,0,5,60],[300,1.5,5,60],[300,100,5,60],[300,3,0,60],
+  [300,3,5.2,60],[300,3,61,60],[300,3,5,-1],[300,3,5,0.5],[300,3,5,3601]]){
+  assert.throws(()=>math.timedSession(...args),RangeError);
+}
 const plan=math.taperSchedule(40,50,[0,3,0,2,0,1]);
 assert.deepEqual(plan,{total:20,days:[0,10,0,6.7,0,3.3]});
 for(const weights of [[1,1,1,1,1,1],[0,0,0,0,0,1],[1,2,3,4,5,6]]){

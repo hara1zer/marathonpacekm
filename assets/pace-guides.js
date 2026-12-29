@@ -67,9 +67,9 @@
       action('open_pace_band');
     });
   }
+  const time = seconds => seconds >= 3600 ? math.clock(seconds) : math.pace(seconds, 1).replace(/\.0$/, '');
   function showSession(pace, metres, count, recovery) {
     const plan = math.trackSession(pace, metres, count, recovery);
-    const time = seconds => seconds >= 3600 ? math.clock(seconds) : math.pace(seconds, 1).replace(/\.0$/, '');
     const parts = [];
     if (plan.laps) parts.push(plan.laps === 1 ? `400 m in ${time(plan.lapSeconds)}` :
       `${plan.laps} × 400 m in ${time(plan.lapSeconds)} each`);
@@ -126,6 +126,59 @@
       else rows($('track-times'), math.trackTimes(trackPace).map(({metres,seconds}) => [metres.toLocaleString('en-AU') + ' m', math.pace(seconds,1)]));
       return true;
     });
+  }
+  if ($('singles-form')) {
+    const form = $('singles-form'), pace = $('singles-pace'), count = $('singles-count');
+    const duration = $('singles-duration'), rest = $('singles-rest');
+    const print = document.querySelector('[data-pace-print="#workout-builder"]');
+    const targets = new Map([['conservative','Conservative'], ['moderate','Moderate'], ['advanced','Upper-end cap']]);
+    let source = 'Example pace · Choose your own before training.';
+    pace.addEventListener('input', () => { source = 'Pace entered by you'; });
+    function update() {
+      const speed = math.parsePace(pace.value);
+      pace.setCustomValidity(speed == null ? 'Enter a positive pace per km in m:ss, such as 5:00.' : '');
+      let error = pace.validationMessage;
+      if (!error && !count.validity.valid) error = 'Enter 1 to 99 whole repetitions.';
+      if (!error && !duration.validity.valid) error = 'Use 0.5 to 60 minutes per rep in half-minute steps.';
+      if (!error && !rest.validity.valid) error = 'Enter 0 to 3,600 whole seconds between reps.';
+      state('singles', error);
+      print.disabled = Boolean(error);
+      if (error) return false;
+
+      const reps = count.valueAsNumber, minutes = duration.valueAsNumber, recovery = rest.valueAsNumber;
+      const plan = math.timedSession(speed, reps, minutes, recovery);
+      const parts = [];
+      if (plan.laps) parts.push(plan.laps + (plan.laps === 1 ? ' lap' : ' laps'));
+      if (plan.remainder) parts.push(plan.remainder + ' m');
+      $('singles-set').textContent = reps + ' × ' + minutes + ' min at ' + math.pace(speed, 1).replace(/\.0$/, '') + '/km';
+      $('singles-source').textContent = source;
+      $('singles-work').textContent = time(plan.fastSeconds);
+      $('singles-total').textContent = time(plan.totalSeconds);
+      $('singles-breaks').textContent = plan.recoverySeconds ? plan.breaks + ' × ' + time(recovery) : 'None';
+      $('singles-lap').textContent = time(plan.lapSeconds);
+      $('singles-distance').textContent = 'About ' + plan.metres.toLocaleString('en-AU') + ' m' +
+        (plan.laps ? ', or ' + parts.join(' + ') : '') + '.';
+      return true;
+    }
+    enhance('singles-form', update);
+    form.querySelectorAll('[data-minutes]').forEach(button => button.addEventListener('click', () => {
+      count.value = '3';
+      duration.value = button.dataset.minutes;
+      form.dispatchEvent(new Event('input'));
+    }));
+    function loadTarget() {
+      const prefix = '#workout-builder?';
+      if (!location.hash.startsWith(prefix)) return;
+      const params = new URLSearchParams(location.hash.slice(prefix.length));
+      const target = targets.get(params.get('target'));
+      pace.value = target && math.parsePace(params.get('pace')) != null ? params.get('pace') : '';
+      source = target + ' · Sub-threshold calculator estimate';
+      form.dispatchEvent(new Event('input'));
+      $('workout-heading').focus({preventScroll:true});
+      $('workout-builder').scrollIntoView();
+    }
+    loadTarget();
+    window.addEventListener('hashchange', loadTarget);
   }
   enhance('half-taper-form', form => {
     const invalid = Array.from(form.querySelectorAll('input')).some(el => !el.value.trim() || !el.validity.valid);
